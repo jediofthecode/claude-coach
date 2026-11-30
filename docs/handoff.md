@@ -43,7 +43,7 @@ decisions, dated) and `CLAUDE.md` (authoring rules).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.6.0, coach-cycling 0.2.0, coach-running 0.1.0.
+- **Versions** — coach-core 0.6.1, coach-cycling 0.2.1, coach-running 0.1.1.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:
   `python3 build.py check`, all tests (README → Development), and
@@ -91,9 +91,6 @@ then create the weekly scheduled task.
 
 ## Loose ends
 
-- **Unpushed history**: commit `2688004` contains a few personal training
-  numbers in `docs/` (later commits made them generic). Offer Patrick to
-  fold the unpushed commits together before he pushes; only on his yes.
 - **intervals.icu and Strava**: activities that reach intervals.icu via
   Strava aren't available over its API (`sync_activities` reports
   `skipped_from_strava`). Such athletes stay on CSV/.fit until they connect
@@ -101,8 +98,13 @@ then create the weekly scheduled task.
   said Garmin data access to intervals.icu may be restricted.
 - Patrick should move his intervals.icu key from `~/.zshrc` to
   `/plugin configure coach-core` once the plugin is installed.
-- `claude plugin validate` warns that the plugin has no icon.
-- `training-review/SKILL.md` still has an empty "Open questions" section.
+- Plugin icons (`.claude-plugin/icon.png`, 1024 px, one style): coach-core
+  training blocks (three load weeks, a recovery week, the next block
+  higher), coach-cycling a bike, coach-running a track. The listing takes
+  an icon only once, at first submission: Patrick to approve them before
+  then.
+- Done 2026-11-30: the unpushed commits were squashed into one (no personal
+  numbers left in reachable history).
 
 ## Decided
 

@@ -1,6 +1,6 @@
 {
   "name": "coach-cycling",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cycling module for coach-core: power/HR zones, session library with progressions, and outdoor rides fitted to local terrain.",
   "author": {
     "name": "Patrick Johnson"
