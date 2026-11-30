@@ -44,6 +44,65 @@ class FitRepsTest(unittest.TestCase):
         self.assertEqual(r["status"], "shortened")
         self.assertLessEqual(r["main_set_min"], 50)
 
+    def test_choose_depends_on_the_athletes_terrain(self):
+        sst = ("sweet_spot", 2, 20, 5)
+        # an athlete with a 20' climb rides 2x20' sweet spot as written
+        long_climb = [{"name": "Short climb", "minutes": 8.5, "return_min": 6},
+                      {"name": "Long climb", "minutes": 21, "return_min": 9}]
+        c = fit_reps.choose(*sst, long_climb)
+        self.assertEqual((c["decision"], c["segment"]), ("as_written", "Long climb"))
+        # one with only an 8'30 climb gets an alternative of the same time in zone
+        c = fit_reps.choose(*sst, long_climb[:1])
+        self.assertEqual((c["decision"], c["segment"]), ("alternative", "Short climb"))
+        self.assertGreaterEqual(c["fit"]["time_in_zone_change_pct"], -10)
+        self.assertLessEqual(c["fit"]["time_in_zone_min"], 40)
+        # an uninterrupted flat counts like a climb
+        c = fit_reps.choose(*sst, [{"name": "River road", "minutes": 25}])
+        self.assertEqual(c["decision"], "as_written")
+        # tempo needs longer reps than an 8'30 climb gives; no terrain at all also means indoor
+        self.assertEqual(fit_reps.choose("tempo", 2, 20, 5, long_climb[:1])["decision"], "indoor")
+        self.assertEqual(fit_reps.choose(*sst, [])["decision"], "indoor")
+
+    def test_terrain_depends_on_the_day(self):
+        # 8'30 climb any day; a 32' climb only at weekends
+        terrain = [{"name": "Short climb", "minutes": 8.5, "return_min": 6, "when": "any"},
+                   {"name": "Long climb", "minutes": 32, "return_min": 12, "when": "weekend"}]
+        tue = fit_reps.choose("sweet_spot", 2, 20, 5, terrain, day="tue")
+        self.assertEqual((tue["decision"], tue["segment"]), ("alternative", "Short climb"))
+        self.assertEqual([o["segment"] for o in tue["options"]], ["Short climb"])
+        sat = fit_reps.choose("sweet_spot", 2, 20, 5, terrain, day="Saturday")
+        self.assertEqual((sat["decision"], sat["segment"]), ("as_written", "Long climb"))
+        self.assertEqual(fit_reps.choose("sweet_spot", 1, 30, 5, terrain, day="sun")["decision"], "as_written")
+        self.assertEqual(fit_reps.choose("tempo", 2, 20, 5, terrain, day="wed")["decision"], "indoor")
+        # rolling athlete with a long flat stretch at weekends: the flat hosts the intervals
+        flat = [{"name": "Short climb", "minutes": 8.5, "return_min": 6, "when": "any"},
+                {"name": "Canal road", "minutes": 40, "when": "weekend"}]
+        c = fit_reps.choose("threshold", 3, 12, 5, flat, day="sun")
+        self.assertEqual((c["decision"], c["segment"]), ("as_written", "Canal road"))
+        self.assertEqual(fit_reps.choose("threshold", 3, 12, 5, flat, day="thu")["decision"], "alternative")
+        with self.assertRaises(ValueError):  # day needed once terrain depends on it
+            fit_reps.choose("sweet_spot", 2, 20, 5, terrain)
+        self.assertEqual(fit_reps.when_days(["sat", "Sunday"]), {"sat", "sun"})
+        self.assertEqual(fit_reps.when_days("weekday+sat"), {"mon", "tue", "wed", "thu", "fri", "sat"})
+
+    def test_choose_prefers_closest_time_in_zone(self):
+        c = fit_reps.choose("threshold", 2, 20, 5, [{"name": "A", "minutes": 9}, {"name": "B", "minutes": 8.5}])
+        self.assertEqual((c["segment"], c["fit"]["time_in_zone_change_pct"]), ("B", 0))  # 5x8' exactly
+
+    def test_choose_day_too_short_is_indoor(self):
+        c = fit_reps.choose("sweet_spot", 3, 15, 5, [{"name": "A", "minutes": 8.5, "return_min": 6}],
+                            budget_min=30)
+        self.assertEqual(c["decision"], "indoor")
+        self.assertIn("time", c["note"])
+
+    def test_parse_segment(self):
+        self.assertEqual(fit_reps.parse_segment("Col = du x=8.5,6"),
+                         {"name": "Col = du x", "minutes": 8.5, "return_min": 6.0, "when": "any"})
+        self.assertEqual(fit_reps.parse_segment("Long=32,12@weekend")["when"], "weekend")
+        for bad in ("8.5", "A=x", "A=1,2,3", "A=8@someday"):
+            with self.assertRaises(ValueError):
+                fit_reps.parse_segment(bad)
+
     def test_running_hill_repeats_on_short_hill(self):
         # 8x2' hill repeats on a hill that takes 1.5' -> more, shorter reps, jog back down
         r = fit_reps.fit("run_hill_repeats", 8, 2, 2, 1.5, return_min=2.5)

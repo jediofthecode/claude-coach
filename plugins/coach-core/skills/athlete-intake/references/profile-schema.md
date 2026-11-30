@@ -127,8 +127,15 @@ terrain:                            # written by local-scouting; defined by the 
       threshold: 8.5
       vo2max: 6
     source: ridden                  # ridden | estimated
-    when: weekday                   # weekday | weekend | any
+    when: weekday                   # any | weekday | weekend | days, e.g. [sat, sun]: when it's
+                                    # practical to reach (decides which sessions ride as written that day)
     notes: "no lights; descend to repeat"
+  - name: "River road"
+    sport: cycling
+    type: flat
+    uninterrupted_min: 22           # flats, rolling roads, loops: how long a steady effort holds without stopping
+    from_home_min: 10
+    when: any
   - name: "Park hill"
     sport: running
     type: climb

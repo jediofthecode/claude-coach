@@ -91,14 +91,17 @@ the same training effect: that's the promise. The table always shows both
 columns; a session gets a separate variant only where one side needs it,
 and the variant can go either way.
 
-- **Same workout both ways** when it works indoors and out as written
-  (short reps, efforts that fit the athlete's roads or climbs as they
-  are): the Outdoor column gives the outdoor targets (NP, zones, outdoor
+- **The athlete's terrain decides** (`terrain` from intake,
+  `local-scouting`), never a fixed rule: `outdoor-ride` checks each
+  interval session against every segment they can reach that day.
+- **Same workout both ways** when their terrain holds it as written: the
+  Outdoor column gives where and the outdoor targets (NP, zones, outdoor
   FTP) and says no separate outdoor version is needed. Don't invent one.
-- **Outdoor alternative** when the session is hard to ride outside, e.g.
-  20–30' sweet spot or threshold blocks that traffic and junctions would
-  break up. `outdoor-ride` decides whether it's needed and fits it to the
-  athlete's terrain.
+- **Outdoor alternative** when it doesn't, e.g. 2×20' sweet spot for an
+  athlete whose longest stretch is an 8'30 climb becomes 5×8' on that
+  climb. With a 20' climb, a flat or rolling road they can ride 20' without
+  stopping, the same session rides as written. Which stretches they can
+  reach depends on the day (`when`).
 - **Indoor variant** when the session is hard to ride inside: long steady
   rides. Outdoors 3h of Z2 is fine as one ride, the terrain keeps it
   interesting; indoors, the same power for hours with no change is mentally

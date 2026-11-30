@@ -21,9 +21,16 @@ In short rounds, per sport they do outdoors:
   (e.g. "8'30 at threshold", "about 6' all out"), how they get back down.
 - **Flats**: stretches with no lights or junctions, and for how long they can
   ride/run uninterrupted.
-- **Rolling roads / loops / trails**: what kind of efforts fit.
-- **Reach**: minutes from home, and when it's practical (weekday rides vs
-  weekend only).
+- **Rolling roads / loops / trails**: what kind of efforts fit, and for how
+  long a steady effort holds without stopping (`uninterrupted_min`).
+
+Climbs, flats, rolling roads and loops all count as places for intervals;
+record whatever the athlete has (some live where it's all rolling, others
+on long flats).
+- **Reach**: minutes from home, and when it's practical (`when`: any day,
+  weekdays, weekends, or specific days). This sets the longest interval the
+  athlete can ride outdoors on each day, e.g. 8'30 climb repeats on
+  weekdays but 30' climbs or a long flat at weekends.
 - **Limits**: traffic, lights, unsafe descents, surfaces.
 
 For a named public climb, a web search can fill in length and gradient;
@@ -44,9 +51,13 @@ don't estimate.
 
 ## 3. Classify what each segment can host
 
-From the duration at each effort, list the families it suits, using the
-minimum useful rep lengths in `fit_reps.py` (e.g. sweet spot and threshold
-≥ 8', VO2 ≥ 3', tempo ≥ 10', running hill repeats ≥ 30").
+From the duration at each effort (for flats, rolling roads and loops,
+`uninterrupted_min`), list the
+families it suits, using the minimum useful rep lengths in `fit_reps.py`
+(e.g. sweet spot and threshold ≥ 8', VO2 ≥ 3', tempo ≥ 10', running hill
+repeats ≥ 30"), and the longest rep it holds as written. This is what
+decides, session by session, whether the athlete rides a workout outdoors
+as written or gets an outdoor alternative (`outdoor-ride`).
 
 ## Privacy
 

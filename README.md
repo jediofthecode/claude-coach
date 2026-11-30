@@ -78,9 +78,13 @@ export in the workspace; the loop is the same.
   week comes as one table with an Indoor and an Outdoor column for every
   day. Many sessions are the same both ways (the table says so); where one
   side needs its own version, the coach writes it:
-  - **outdoors**, for sessions hard to do on real roads: 20–30' sweet-spot
-    blocks that traffic would break up become reps fitted to the climbs
-    near you (3×12' becomes 4×8'30 on an 8'30 climb);
+  - **outdoors**, when your own terrain can't hold the session as written.
+    That's decided from the stretches you described at setup (climbs, long
+    flats, rolling roads, loops) and when you can reach them, not a fixed
+    rule: with a 20' climb or a flat you can ride 20' without stopping,
+    2×20' sweet spot rides as written; if your weekday climb takes 8'30, it becomes 5×8'
+    on that climb on a Tuesday, and rides as written on Saturday when your
+    30' weekend climb is in reach;
   - **indoors**, for sessions hard to sit through on a trainer: a 3-hour Z2
     ride stays one steady ride outdoors but is broken into 10' / 1' or
     30' blocks with cadence and power changes indoors.

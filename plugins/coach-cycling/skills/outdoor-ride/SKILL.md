@@ -10,22 +10,31 @@ it from home with the same training effect as indoors, using the `terrain`
 section of `athlete.yaml` (`local-scouting`). If there's no terrain profile,
 say so once and suggest `local-scouting`.
 
-## 0. Does it need an alternative?
+## 0. Does it need an alternative? The athlete's terrain decides
 
-Not every session does; an alternative is there for sessions that are hard
-to ride outdoors, not as a rule.
-- **Rides outdoors as written** (no alternative, Outdoor column "same
-  workout, no separate outdoor version needed" with outdoor targets):
-  endurance and recovery rides (section 1, the steady ride; their indoor
-  side is the variant),
-  short reps (VO2max, 30/15s, sprints, openers) on a safe flat or climb, and
-  any interval set that `fit_reps.py` leaves unchanged on a reachable
-  segment.
-- **Needs an alternative**: long continuous efforts (tempo, sweet spot,
-  threshold blocks of ~15' and more) that the athlete's roads can't hold
-  without traffic, junctions or descents breaking them up, i.e. the set is
-  reshaped by `fit_reps.py` (section 2).
-- **Indoor only**: `not_feasible` on every reachable segment.
+Whether a session rides outdoors as written depends on this athlete's
+roads and the day, not on a fixed rule. Any stretch counts, not just
+climbs: a climb, a long flat without lights or junctions, a rolling road or
+a loop, for as long as it holds the effort without stopping. 2×20' sweet
+spot is "as written" for an athlete with a 20' climb or a flat they can ride
+20' uninterrupted, and needs an alternative for one whose longest stretch is
+an 8'30 climb. The same athlete can get both in one week: 5×8' on their
+weekday climb on Tuesday, 2×20' as written on their weekend climb on
+Saturday. Never assume a
+terrain; use the athlete's `terrain` from intake (`local-scouting`).
+
+- **Steady rides** (endurance, recovery): always as written outdoors
+  (section 1); their indoor side is the variant.
+- **Interval sessions**: run `scripts/fit_reps.py` with every segment that
+  suits the family and is reachable that day (section 2). Its decision:
+  - `as_written`: a segment holds the planned reps. Outdoor column: "same
+    workout, no separate outdoor version needed", plus where (that segment)
+    and the outdoor targets.
+  - `alternative`: reps reshaped to a segment keep the time in zone. Write
+    the outdoor alternative on that segment (section 3).
+  - `indoor`: no reachable terrain keeps the time in zone. Outdoor column:
+    "indoor recommended" and which terrain would work (e.g. "weekend: the
+    long climb").
 
 An alternative must give **the same training stimulus** as the indoor
 version: check it with `workout-export`'s `scripts/stimulus.py <indoor.json>
@@ -43,27 +52,35 @@ broken into blocks (`cycling-session`).
 
 ## 2. Interval sessions: pick the segment
 
-1. Find segments in `terrain` that suit the family and are reachable that
-   day (`when`, minutes available including travel).
-2. Use the segment's duration at the target effort: ridden time if known,
-   otherwise an estimate from `scripts/climb_time.py`.
-3. Reshape the main set:
+1. Take every segment in `terrain` that suits the family, with its `when`.
+   What the athlete can reach changes with the day (e.g. an 8'30 climb on
+   weekdays, a 30' climb or a long flat at weekends), so pass the session's day: the
+   script keeps only segments reachable that day. Leave out segments whose
+   trip there and back doesn't fit the day's time.
+2. Each segment's duration at the session's effort: `minutes_at.<family>`
+   (ridden time preferred), else an estimate from `scripts/climb_time.py`
+   (say so); for a flat, rolling road or loop, `uninterrupted_min` (how
+   long it holds a steady effort without stopping). On rolling roads, hold
+   the target as average power and don't count descents as work.
+3. Let the script choose:
 
 ```
 python3 scripts/fit_reps.py \
   --family <family> --reps <n> --rep-min <min> --rest-min <min> \
-  --segment-min <segment duration> --return-min <descent/turnaround> \
+  --day <mon..sun> --segment "<name>=<minutes>,<return minutes>@<when>" [--segment ...] \
   [--budget-min <time left for the main set>]
 ```
 
-   The script keeps time in zone within 10% of the plan, never adds to it,
-   rounds reps to 30" (5" for short reps), and uses the descent as recovery.
-   Example: 3×12' sweet spot on a climb that takes 8'30 → 4×8'30, 34' in
-   zone (−6%), recovering on the descent.
-4. **`not_feasible`** (segment shorter than the family's minimum rep, e.g.
-   tempo on an 8' climb): recommend the indoor version for that day, and say
-   which terrain would work (e.g. "weekend: Vaugneray → Yzeron").
-5. **`shortened`** (time budget too small): say how much time in zone is lost.
+   It prefers a segment that holds the planned reps (`as_written`), then the
+   reshaped set closest to the planned time in zone (`alternative`), and
+   says `indoor` when nothing reachable keeps it. Reshaping keeps time in
+   zone within 10% of the plan, never adds to it, rounds reps to 30" (5" for
+   short reps), and uses the descent as recovery. Example: 3×12' sweet spot
+   on a climb that takes 8'30 → 4×8'30, 34' in zone (−6%); the same session
+   on a 13' climb or a 15' uninterrupted flat rides as written.
+4. Per-segment detail is in `options` (`not_feasible`: shorter than the
+   family's minimum rep; `shortened`: the day's time cuts time in zone).
+   Don't offer a shortened set as the same session.
 
 ## 3. Write it
 
@@ -71,6 +88,6 @@ python3 scripts/fit_reps.py \
 - Targets: interval average power (from `cycling-zones`), cadence if it
   matters (low-cadence strength), recovery on the descent.
 - What changed vs indoor and why, and that the stimulus is the same (e.g.
-  "4×8'30 instead of 3×12' to fit the climb; 34' vs 36' in zone, same
-  sweet-spot effect").
+  "4×8'30 instead of 3×12' to fit your climb (or flat); 34' vs 36' in zone, same
+  sweet-spot effect"), using the athlete's own segment names.
 - Safety: no intervals on descents, in traffic or through junctions.
