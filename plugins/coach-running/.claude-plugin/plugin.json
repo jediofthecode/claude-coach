@@ -1,0 +1,17 @@
+{
+  "name": "coach-running",
+  "version": "0.1.0",
+  "description": "Running module for coach-core: Friel pace/HR zones (min/km or min/mile) and a standard session library for road, trail or mixed focus, fitted to local terrain.",
+  "author": {
+    "name": "Patrick Johnson"
+  },
+  "license": "MIT",
+  "keywords": [
+    "running",
+    "trail",
+    "pace",
+    "coaching"
+  ],
+  "homepage": "https://github.com/jediofthecode/claude-coach",
+  "repository": "https://github.com/jediofthecode/claude-coach"
+}

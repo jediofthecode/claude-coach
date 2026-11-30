@@ -1,0 +1,13 @@
+{
+  "name": "Threshold 4x8",
+  "sport": "running",
+  "steps": [
+    {"type": "warmup", "duration_s": 900, "target": {"type": "hr", "low_bpm": 120, "high_bpm": 145}},
+    {"type": "repeat", "count": 4, "steps": [
+      {"type": "interval", "duration_s": 480, "target": {"type": "pace", "low_s_per_km": 300, "high_s_per_km": 290}},
+      {"type": "recovery", "duration_s": 120, "target": {"type": "hr", "low_bpm": 110, "high_bpm": 140}}
+    ]},
+    {"type": "cooldown", "duration_s": 600, "target": null},
+    {"type": "free", "duration_s": 300}
+  ]
+}

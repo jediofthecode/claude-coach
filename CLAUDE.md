@@ -1,0 +1,11 @@
+# Authoring guide for this repo
+
+- Every skill lives at `plugins/<plugin>/skills/<name>/SKILL.md` with `name` and `description` frontmatter; `name` matches the folder.
+- Descriptions say *when* to use the skill; keep them under ~200 characters.
+- Core skills never hard-code a sport. Sport detail belongs in `coach-<sport>`.
+- Every skill that prescribes training defers to `coaching-safety`.
+- No personal athlete data in the repo; examples go in `profiles/examples/`.
+- Deterministic work (file formats, zone maths) goes in `scripts/` next to the skill, with tests.
+- Bump the plugin version in `plugin.json` on every change that ships.
+- A script used by more than one skill has one source (in the skill that owns it). Other skills get a generated copy: list it in `shared-scripts.json` and run `python3 build.py sync`. Never edit a file marked GENERATED.
+- Before committing: `python3 build.py check` and run each skill's tests (`python3 -m unittest discover -s <skill>/tests`).

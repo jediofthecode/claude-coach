@@ -1,0 +1,18 @@
+{
+  "name": "coach-cycling",
+  "version": "0.1.0",
+  "description": "Cycling module for coach-core: power/HR zones, session library with progressions, and outdoor rides fitted to local terrain.",
+  "author": {
+    "name": "Patrick Johnson"
+  },
+  "license": "MIT",
+  "keywords": [
+    "cycling",
+    "zwift",
+    "power",
+    "ftp",
+    "coaching"
+  ],
+  "homepage": "https://github.com/jediofthecode/claude-coach",
+  "repository": "https://github.com/jediofthecode/claude-coach"
+}

@@ -1,0 +1,12 @@
+{
+  "plugins/coach-core/skills/status-check": [
+    "plugins/coach-core/skills/training-review/scripts/intervals_csv.py"
+  ],
+  "plugins/coach-cycling/skills/outdoor-ride": [
+    "plugins/coach-core/skills/local-scouting/scripts/fit_reps.py",
+    "plugins/coach-core/skills/local-scouting/scripts/climb_time.py"
+  ],
+  "plugins/coach-running/skills/running-session": [
+    "plugins/coach-core/skills/local-scouting/scripts/fit_reps.py"
+  ]
+}

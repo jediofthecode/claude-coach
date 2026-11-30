@@ -1,0 +1,14 @@
+{
+  "name": "Z2 6x10",
+  "file_name": "W49_Tue_Z2_6x10",
+  "sport": "cycling",
+  "description": "Endurance broken into 10-minute blocks.",
+  "steps": [
+    {"type": "warmup", "duration_s": 720, "target": {"type": "power_pct", "from": 0.45, "to": 0.68}},
+    {"type": "repeat", "count": 6, "steps": [
+      {"type": "interval", "duration_s": 600, "target": {"type": "power_pct", "value": 0.72}, "cadence": 90},
+      {"type": "recovery", "duration_s": 60, "target": {"type": "power_pct", "value": 0.52}}
+    ]},
+    {"type": "cooldown", "duration_s": 720, "target": {"type": "power_pct", "from": 0.6, "to": 0.4}}
+  ]
+}

@@ -1,0 +1,55 @@
+---
+name: workout-export
+description: Turn a planned session into workout files for the athlete's platforms: Zwift (.zwo), ERG/MRC for trainer apps, and Garmin (.fit) for cycling and running. Use whenever a plan or session needs downloadable workout files.
+---
+
+# workout-export
+
+One workout description, several file formats. Sessions are written once in
+the canonical JSON format (`references/workout-schema.md`), then rendered by
+`scripts/workout_export.py`. Never hand-write workout files.
+
+## 1. Pick the formats
+
+Use `preferences.workout_files` from `athlete.yaml`, per sport. If it isn't
+set, ask once and include the answer in the profile update:
+
+| Format | Sports | Used by | Notes |
+|---|---|---|---|
+| `zwo` | cycling | Zwift | % FTP; Zwift uses the FTP set in Zwift |
+| `erg` | cycling | TrainerDay, Golden Cheetah, many trainer apps | absolute watts; needs the working FTP |
+| `mrc` | cycling | same apps as ERG | % FTP; the app applies its own FTP |
+| `fit` | cycling, running | Garmin devices | power as % FTP; running pace or HR |
+
+Details and limits of each format: `references/formats.md`.
+
+## 2. Write the workout JSON
+
+- One JSON per session. Name files `W<week>_<Day>_<Short_name>` via
+  `file_name` (e.g. `W49_Tue_Z2_6x10`) so they match the weekly table.
+- Cycling targets: `power_pct` (fraction of FTP). Running targets: `pace`
+  (s/km range) or `hr` (bpm range). Open steps have no target.
+- Use `repeat` for interval sets; a repeat of exactly two steady steps
+  becomes one compact `IntervalsT` block in Zwift.
+- Ramps use `from`/`to`; steady efforts use `value` or a `low`/`high` band.
+
+## 3. Render
+
+```
+python3 scripts/workout_export.py <workout.json> --format zwo --format fit --ftp <working FTP> --out <dir>
+```
+
+- Pass `--ftp` with `working_threshold.cycling_ftp_w` whenever `erg` is
+  requested.
+- On error, fix the JSON. Don't switch to writing the file by hand.
+- Send the files to the athlete after the weekly table, not inside it.
+
+## 4. Tell the athlete what to check
+
+One line per format they use, only the first time or when it matters:
+- **Zwift / MRC / Garmin power**: the file uses % of FTP, so the FTP set in
+  that app or device must match the working FTP (say the number).
+- **ERG**: watts are fixed at export time for FTP = N; re-export if FTP changes.
+- **Garmin**: the file is a standard FIT workout. How to load it depends on
+  the device (e.g. copying to the device over USB); point them to their
+  device's manual rather than guessing.

@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+dist/
+*.zip
+profiles/*.yaml
+!profiles/examples/
+__pycache__/
+*.pyc
+_to_delete/
