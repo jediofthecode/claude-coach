@@ -40,7 +40,8 @@ ALIASES = {
     "rpe": ["rpe", "perceivedexertion"],
 }
 
-CYCLING = {"ride", "virtualride", "gravelride", "mountainbikeride", "ebikeride", "trackride"}
+CYCLING = {"ride", "virtualride", "gravelride", "mountainbikeride", "ebikeride", "emountainbikeride",
+           "trackride", "cyclocross"}
 RUNNING = {"run", "virtualrun", "trailrun", "treadmill"}
 INDOOR = {"virtualride", "virtualrun", "treadmill"}
 

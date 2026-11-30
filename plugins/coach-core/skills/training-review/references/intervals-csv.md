@@ -26,7 +26,9 @@ matches headers by name and reports any it ignores.
 Intensity and Load are computed from the FTP set in intervals.icu. If that
 differs from the athlete's working threshold in `athlete.yaml`, IF and load are
 off by the same ratio. Always compare the two and say so in the review
-(e.g. platform 308 W vs working 295 W → IF understated by ~4%).
+(e.g. platform 308 W vs working 295 W → IF understated by ~4%). Compare
+indoor rides (`VirtualRide`) with the indoor working FTP when the athlete has
+one.
 
 ## Derived fields (from `scripts/intervals_csv.py`)
 

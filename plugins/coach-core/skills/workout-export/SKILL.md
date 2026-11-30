@@ -39,8 +39,11 @@ Details and limits of each format: `references/formats.md`.
 python3 scripts/workout_export.py <workout.json> --format zwo --format fit --ftp <working FTP> --out <dir>
 ```
 
-- Pass `--ftp` with `working_threshold.cycling_ftp_w` whenever `erg` is
-  requested.
+- Pass `--ftp` with the working FTP whenever `erg` is requested. Indoor
+  sessions (everything in the indoor column, and always `zwo` / `erg` /
+  `mrc`) use the indoor FTP if the profile has one; outdoor sessions use the
+  outdoor FTP ("Which cycling FTP" in
+  `athlete-intake/references/profile-schema.md`).
 - On error, fix the JSON. Don't switch to writing the file by hand.
 - Send the files to the athlete after the weekly table, not inside it.
 
@@ -48,7 +51,8 @@ python3 scripts/workout_export.py <workout.json> --format zwo --format fit --ftp
 
 One line per format they use, only the first time or when it matters:
 - **Zwift / MRC / Garmin power**: the file uses % of FTP, so the FTP set in
-  that app or device must match the working FTP (say the number).
+  that app or device must match the working FTP (say the number; the indoor
+  FTP for Zwift and trainer apps when the athlete has one).
 - **ERG**: watts are fixed at export time for FTP = N; re-export if FTP changes.
 - **Garmin**: the file is a standard FIT workout. How to load it depends on
   the device (e.g. copying to the device over USB); point them to their

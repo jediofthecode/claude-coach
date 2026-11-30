@@ -32,6 +32,8 @@ sports:
     metrics:
       ftp_w: 250                    # (opt)
       ftp_tested_on: 2026-11-15     # (opt)
+      indoor_ftp_w:                 # (opt) only if different indoors (trainer / Zwift)
+      indoor_ftp_tested_on:         # (opt)
       max_hr: 185                   # (opt)
       threshold_hr: 168             # (opt)
     equipment: [power_meter, smart_trainer, hr_strap]
@@ -103,6 +105,7 @@ adaptation:                         # learned over time; written by training-rev
 
 working_threshold:                  # written by training-review / fitness-assessment
   cycling_ftp_w:                    # may differ from last tested FTP
+  cycling_indoor_ftp_w:             # empty = same as cycling_ftp_w
   running_threshold_pace_min_km:
   reason:
 
@@ -137,9 +140,23 @@ gaps:                               # what intake could not fill
   - running.metrics.threshold_hr
 ```
 
+## Which cycling FTP
+
+Some athletes hold a different FTP indoors (trainer, Zwift) than outdoors;
+it is commonly lower indoors (heat, fixed position, no coasting), but only
+record one the athlete has measured or already uses. Every skill resolves FTP
+the same way:
+
+- **Outdoor ride**: `working_threshold.cycling_ftp_w`, else
+  `sports.cycling.metrics.ftp_w`.
+- **Indoor ride**: `working_threshold.cycling_indoor_ftp_w`, else
+  `sports.cycling.metrics.indoor_ftp_w`, else the outdoor FTP above.
+- No indoor FTP set means one FTP for everything: don't invent a split.
+
 ## Field notes for intervals.icu sync (future)
 
 These fields are meant to map onto an intervals.icu athlete's per-sport
-settings (FTP, threshold HR, max HR, threshold pace) and weight. Confirm the
+settings (FTP, indoor FTP if the platform has one, threshold HR, max HR,
+threshold pace) and weight. Confirm the
 exact API field names against the intervals.icu API docs before building
 the sync; nothing here has been checked against it yet.

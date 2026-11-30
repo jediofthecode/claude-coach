@@ -51,6 +51,11 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 | `plan-adjust` | Mid-week changes: illness, less time, missed sessions, weather. |
 | `status-check` | Read-only overview: where you are in the season, countdowns, trends, targets, flags. |
 | `workout-export` | Writes `.zwo`, `.erg`, `.mrc` and Garmin `.fit` files from each session. |
+| `intervals-icu` | Claude Code: syncs activities, wellness and settings from intervals.icu and puts approved weeks on its calendar. |
+
+In Claude Code the coach also has a read-only `training-analyst` agent: its
+own behind-the-scenes step that crunches your activities, wellness trends and
+plan compliance before each weekly review.
 
 ### `coach-cycling`
 
@@ -131,13 +136,96 @@ Each step updates `athlete.yaml`; always save the latest version.
 
 **Any time:** "Where am I?" → `status-check`.
 
+## Claude Code: the coach with a memory
+
+In Claude Code (and the Claude desktop app with a folder connected), the coach
+keeps everything in a **workspace folder**, so you don't attach files or save
+profiles by hand:
+
+| Command | What it does |
+|---|---|
+| `/coach-setup` | Creates the workspace, then profile, season, terrain and thresholds. |
+| `/coach-week Tue/Wed 1h30, Fri 3h, feeling 3/5` | Reviews last week against its plan, plans next week, saves both, writes workout files. |
+| `/coach-adjust woke up sick` | Re-plans the rest of the week and logs why. |
+| `/coach-status` | Where you are: season, block, countdowns, trends, flags. |
+| `/coach-sunday` | The weekly scheduled run (below): reviews the week and drafts next week, unattended. |
+
+Each week, drop an intervals.icu CSV export (or `.fit` files) in the
+workspace's `data/` folder before `/coach-week`. Activities are imported into
+a local store, so an export only needs to cover the days since last time, and
+the coach can look back over your whole history.
+
+**intervals.icu connection (optional)**: create an API key in intervals.icu
+(Settings → Developer Settings) and enter it when Claude Code asks for the
+plugin's settings (or later: `/plugin configure coach-core`); it's kept in
+your system's secure credential store. The coach then pulls activities,
+wellness (HRV, sleep, resting HR) and your platform settings itself, and once
+you approve a week it puts the workouts on your intervals.icu calendar. It
+only ever changes workouts it created. Never put the key in `athlete.yaml` or
+a chat. Activities that reach intervals.icu from Strava can't be read over its
+API: connect your devices to intervals.icu directly, or keep using the CSV
+export.
+
+**Weekly scheduled run (optional, Claude desktop app)**: every Sunday at
+19:00 the coach syncs your week from intervals.icu, reviews it, drafts next
+week from your usual availability and sends you a notification. You then run
+`/coach-week` with your availability and how you feel; the coach adjusts the
+draft, and only once you approve it does anything go on your intervals.icu
+calendar. The draft is kept in `drafts/`, apart from your agreed plans.
+
+To set it up, `/coach-setup` offers it at the end, or in the desktop app's
+Code tab add a scheduled task yourself:
+
+- Schedule: weekly, Sunday 19:00 (cron `0 19 * * 0`).
+- Prompt: `Run /coach-core:coach-sunday. This is unattended: ask nothing and never change the intervals.icu calendar.`
+- Then use **Run now** once and allow the coach's tools when asked
+  (always allow), so later runs don't stop on a permission prompt.
+
+Scheduled tasks run while the desktop app is open; if your computer is off or
+the app closed on Sunday, the run happens the next time the app starts and
+skips whatever is already done (a review you saved, a week you already
+planned). Scheduled tasks don't read `~/.zshrc`: if you use
+`CLAUDE_COACH_HOME`, also put it in `~/.claude/settings.json` under `"env"`
+so the run finds your workspace, and keep the intervals.icu key in the
+plugin settings rather than a shell variable.
+
+**Where the workspace lives**
+
+- macOS / Linux: `~/.claude-coach`
+- Windows: `%APPDATA%\claude-coach`
+- Anywhere else, e.g. a **synced folder** so your plans follow you across
+  devices: set `CLAUDE_COACH_HOME`.
+  - macOS (iCloud Drive), in `~/.zshrc`:
+    `export CLAUDE_COACH_HOME="$HOME/Library/Mobile Documents/com~apple~CloudDocs/claude-coach"`
+  - Windows (OneDrive), in a terminal:
+    `setx CLAUDE_COACH_HOME "%OneDrive%\claude-coach"`
+
+Plans, reviews and adjustments are separate dated files that are never
+edited, activities are one file each (the fast search index lives in a local
+cache folder, not in the synced workspace), and the profile is only saved if it hasn't changed since it was read,
+so syncing between machines is safe. Conflicted copies made by sync tools are
+detected and flagged.
+
+```
+claude-coach/
+  athlete.yaml        your profile
+  plans/2026-W49.md   weekly plans (revisions: 2026-W49.r2.md)
+  drafts/             next week as drafted by the scheduled run, until you approve it
+  reviews/            weekly reviews
+  adjustments/        mid-week changes
+  workouts/2026-W49/  workout files
+  data/               your data exports
+  activities/         imported activities, one small file each
+  history/            previous profile versions
+```
+
 ## Your data
 
-- `athlete.yaml` is the coach's memory. It lives with you, not in this repo.
+- `athlete.yaml` is the coach's memory. It lives with you (in the workspace
+  in Claude Code, or a file you keep on Claude.ai), never in this repo.
   See `profiles/examples/athlete.example.yaml` for the format.
-- Data sources: intervals.icu (CSV export, or a browser tab where your Claude
-  setup allows it) and `.fit`/`.gpx` files. Direct intervals.icu API sync is
-  planned. Strava's API is not supported: its terms prohibit use of API data
+- Data sources: intervals.icu (API connection in Claude Code, CSV export, or
+  a browser tab where your Claude setup allows it) and `.fit` files. Strava's API is not supported: its terms prohibit use of API data
   in AI applications.
 
 ## Development

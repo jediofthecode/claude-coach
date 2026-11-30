@@ -8,6 +8,11 @@ description: Give the athlete an overview of where they stand: season phase and 
 A read-only overview. It changes nothing in the plan or profile; it reports
 and points to the skill that should act on each finding.
 
+
+With a coach workspace (`coach-workspace`), read the profile, plans, reviews
+and adjustments from it and activities from its activity store, which can
+cover the whole season (see `/coach-status`).
+
 ## 1. Gather
 
 - `athlete.yaml` (required): `season`, `working_threshold`, `adaptation`,

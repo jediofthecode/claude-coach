@@ -26,6 +26,8 @@ sports:
     metrics:
       ftp_w: 250                    # (opt)
       ftp_tested_on: 2026-11-15     # (opt)
+      indoor_ftp_w:                 # (opt) only if different indoors (trainer / Zwift)
+      indoor_ftp_tested_on:         # (opt)
       max_hr: 185                   # (opt)
       threshold_hr: 168             # (opt)
     equipment: [power_meter, smart_trainer, hr_strap]
@@ -97,6 +99,7 @@ adaptation:                         # learned over time; written by training-rev
 
 working_threshold:                  # written by training-review / fitness-assessment
   cycling_ftp_w:                    # may differ from last tested FTP
+  cycling_indoor_ftp_w:             # empty = same as cycling_ftp_w
   running_threshold_pace_min_km:
   reason:
 

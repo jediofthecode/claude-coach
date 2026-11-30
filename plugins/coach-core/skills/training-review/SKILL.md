@@ -5,12 +5,21 @@ description: Review the athlete's recent training data (intervals.icu, CSV expor
 
 # training-review
 
-> Status: draft — outline only. To be hashed out.
-
 ## Purpose
 The data assessment step of the weekly loop. Its output feeds `weekly-plan`.
 
+## With a coach workspace
+
+When `coach-workspace` is available: the reviewed week's plan is the latest
+revision in `plans/` (compare against its `Sessions` block), adjustments are
+in `adjustments/`, and activities come from the activity store
+(`coach-workspace`: import new exports from `data/`, then `csv --since` for
+the window to analyse). Save the review as a new entry in `reviews/`.
+
 ## Data inputs (support several; use whichever the athlete has)
+0. **intervals.icu tools** (`intervals-icu`, Claude Code plugin) — preferred
+   when available: `sync_activities` and `sync_wellness` into the
+   workspace, `athlete_settings` for the platform check.
 1. **intervals.icu in a browser** — read the athlete's activity list / fitness
    page through a browser tool when one is available in the session.
 2. **CSV export** — intervals.icu activities CSV (first-class). Run
@@ -24,16 +33,34 @@ The data assessment step of the weekly loop. Its output feeds `weekly-plan`.
    weekly running time and `running_spikes` (running time up more than the
    limit vs the previous comparable week). Format notes and the FTP
    gotcha are in `references/intervals-csv.md`.
-3. **.FIT / .TCX / .GPX files** — parsed by a script in `scripts/`.
+3. **.fit files** — imported into the activity store (`coach-workspace`,
+   `import-fit`).
 4. **Pasted summary or screenshots** — last resort; ask for the key numbers.
-5. *(future)* intervals.icu API — Claude Code only; needs the athlete's API key.
+
+## Analysis: the training-analyst
+
+**Claude Code with the plugin**: after syncing/importing, delegate the
+number-crunching to the coach's `training-analyst` agent
+(`coach-core:training-analyst`): give it the week, the review date and the
+check-in. It works read-only through the `coach-data` tools and returns an
+evidence brief. The brief is the coach's working material, not something
+to show the athlete: use it for the steps below and speak to the athlete in
+your own words as their coach.
+
+**Without the agent** (Claude.ai, or no plugin), compute the same yourself:
+- `scripts/intervals_csv.py` on the window (block, spikes, running ramp);
+- `scripts/compliance.py --plan <plan.md> --activities <week.json>`, with
+  the week's activities from `activity_store.py list --since <Mon> --until <Sun> --format json`;
+- `scripts/wellness_trends.py <wellness.json> --until <Sun>`, with
+  `wellness_store.py list --since <70 days back>` (only when wellness is
+  stored; otherwise use what the athlete reports).
 
 ## Steps (outline)
 1. Load the plan for the reviewed week (if available), any `plan-adjust` notes (illness, lost time), and the actual sessions. Missed load explained by those notes is not a recovery signal.
 2. Compliance: planned vs done (sessions, duration, time in zone, load).
 3. Block check: report the block position and any `running_spikes` (a breach of the running hard limit is always reported, with the injury-risk reason); if `recovery_due` is true, tell `weekly-plan` the next week should be a recovery week. Report any `load_spikes`.
-4. Fatigue/form: load trend, fitness/fatigue/form if provided, subjective notes (RPE, sleep, soreness).
-5. Platform check: compare the FTP column of the export with `working_threshold`; if they differ, say how it skews IF and load.
+4. Fatigue/form: load trend, fitness/fatigue/form if provided, wellness trends (HRV and resting HR against the athlete's own baseline, sleep), subjective notes (RPE, sleep, soreness). Trends are context for load, never a diagnosis; any flag pointing at illness or symptoms goes to `coaching-safety` and a question to the athlete.
+5. Platform check: compare the FTP column of the export (or `athlete_settings`) with `working_threshold`, indoor FTP included; if they differ, say how it skews IF and load.
 6. Threshold check: evidence the working FTP / threshold pace is too high or low (hard efforts, HR drift, failed reps). Recommend `fitness-assessment` only when evidence is weak or stale.
 7. Write a short verdict: what went well, what to change next week.
 

@@ -58,6 +58,10 @@ are estimates and prefer a test when it matters.
 - The result with method and date, and the change vs the previous value.
 - New zones table.
 - Updated `sports.<sport>.metrics` (tested value + date) and
-  `working_threshold` in `athlete.yaml`, with `reason: test <date>`.
+  `working_threshold` in `athlete.yaml`, with `reason: test <date>`. Cycling:
+  if the athlete keeps a separate indoor FTP, an indoor test updates the
+  indoor fields (`indoor_ftp_w`, `cycling_indoor_ftp_w`) and an outdoor test
+  the outdoor ones; otherwise the test sets the single FTP. Ask where the test
+  was done if it isn't clear.
 - Reminder to update FTP in Zwift / Garmin / trainer apps
   (`workout-export` files use % FTP).

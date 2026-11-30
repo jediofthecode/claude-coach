@@ -8,5 +8,22 @@
   ],
   "plugins/coach-running/skills/running-session": [
     "plugins/coach-core/skills/local-scouting/scripts/fit_reps.py"
+  ],
+  "plugins/coach-core/skills/coach-workspace": [
+    "plugins/coach-core/skills/training-review/scripts/intervals_csv.py"
+  ],
+  "plugins/coach-core/skills/intervals-icu": [
+    "plugins/coach-core/skills/coach-workspace/scripts/activity_store.py",
+    "plugins/coach-core/skills/coach-workspace/scripts/coach_workspace.py",
+    "plugins/coach-core/skills/coach-workspace/scripts/fit_activity.py",
+    "plugins/coach-core/skills/training-review/scripts/intervals_csv.py",
+    "plugins/coach-core/skills/coach-workspace/scripts/wellness_store.py"
+  ],
+  "plugins/coach-core/skills/training-review": [
+    "plugins/coach-core/skills/coach-workspace/scripts/activity_store.py",
+    "plugins/coach-core/skills/coach-workspace/scripts/coach_workspace.py",
+    "plugins/coach-core/skills/coach-workspace/scripts/fit_activity.py",
+    "plugins/coach-core/skills/coach-workspace/scripts/wellness_store.py",
+    "plugins/coach-core/skills/intervals-icu/scripts/mcp_stdio.py"
   ]
 }

@@ -14,6 +14,8 @@ exactly; other skills depend on the field names.
 ## 1. Find an existing profile
 
 Before asking anything, look for a profile in this order:
+0. The coach workspace (`coach-workspace`: `read-profile`), when local files
+   are available.
 1. A file the user attached or pasted (`athlete.yaml`, or any YAML matching the schema).
 2. A profile already produced earlier in this conversation.
 
@@ -56,8 +58,12 @@ estimate a number to fill a gap.
    can also be set later in `season-goals`.
 2. **Availability**: hours per week; which days are available; longest
    session possible and on which day; days that must be indoor.
-3. **Current metrics** (per sport, all optional):
-   - cycling: FTP (W) and test date, max HR, threshold HR
+3. **Current metrics** (per sport, all optional). If the intervals.icu tools
+   are available, read `athlete_settings` first and offer its values as
+   suggestions; the athlete confirms each one:
+   - cycling: FTP (W) and test date, max HR, threshold HR; then "Do you use
+     a different FTP indoors?" Only record `indoor_ftp_w` if yes; otherwise
+     one FTP covers both
    - running: threshold pace (min/km) or a recent race result, max HR, threshold HR
    - body weight (kg) only if the user offers it or wants W/kg
 4. **Equipment & platforms**: power meter, smart trainer, HR strap, Zwift,
@@ -83,8 +89,9 @@ Before writing the profile:
    missing.
 2. The complete profile as a single ```yaml block, ready to save as
    `athlete.yaml`. Always output the whole file, not a diff.
-3. One line telling the user to keep this file and attach it in future
-   coaching chats.
+3. With a coach workspace: save it there (`write-profile`) and say where.
+   Without one: one line telling the user to keep this file and attach it in
+   future coaching chats.
 4. If `gaps` lists missing metrics, suggest running `fitness-assessment` next.
    Otherwise suggest `season-plan`.
 

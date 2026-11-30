@@ -9,6 +9,10 @@ The core of the weekly loop: one week at a time, inside the periodised frame
 from `season-goals`, adjusted by the latest `training-review` and by how the
 athlete feels.
 
+
+With a coach workspace (`coach-workspace`), the flow and where to save
+everything is in the `/coach-week` command; the rules below still apply.
+
 ## 0. Gates
 
 - `health.cleared_by_doctor` must be `true`. If not, don't prescribe; say why.
@@ -119,4 +123,11 @@ On indoor-only days give only the indoor version.
    can't be clicked).
 4. One line: if something changes mid-week (illness, less time), use
    `plan-adjust`; otherwise send the data and check-in when the week is done.
+
+**intervals.icu calendar** (when the `intervals-icu` tools are available):
+before planning, read `calendar` for the week and respect races, notes and
+workouts the athlete added. After the athlete approves the week, push it with
+`push_week` without asking again (one file per session: `.zwo` for indoor
+cycling if exported, else `.fit`/`.erg`/`.mrc`; `.fit` for running), then say
+what was pushed.
 5. The one-line disclaimer from `coaching-safety`.

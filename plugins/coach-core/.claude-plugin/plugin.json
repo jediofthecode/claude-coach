@@ -1,7 +1,7 @@
 {
   "name": "coach-core",
-  "version": "0.1.0",
-  "description": "Sport-agnostic coaching: athlete profile, season goals, weekly planning and review, plan adjustments, status checks, safety rules, local terrain scouting (cycling and running), and workout export (Zwift, ERG/MRC, Garmin FIT).",
+  "version": "0.6.0",
+  "description": "Sport-agnostic coaching: athlete profile, season goals, weekly planning and review, plan adjustments, status checks, safety rules, local terrain scouting (cycling and running), workout export (Zwift, ERG/MRC, Garmin FIT), and an intervals.icu connection for Claude Code.",
   "author": {
     "name": "Patrick Johnson"
   },
@@ -13,5 +13,19 @@
     "periodisation"
   ],
   "homepage": "https://github.com/jediofthecode/claude-coach",
-  "repository": "https://github.com/jediofthecode/claude-coach"
+  "repository": "https://github.com/jediofthecode/claude-coach",
+  "userConfig": {
+    "intervals_icu_api_key": {
+      "type": "string",
+      "title": "intervals.icu API key",
+      "description": "Optional. From intervals.icu > Settings > Developer Settings. Lets the coach sync your data and fill your calendar. Stored in your system's secure credential store.",
+      "sensitive": true
+    },
+    "intervals_icu_athlete_id": {
+      "type": "string",
+      "title": "intervals.icu athlete ID",
+      "description": "Optional. Leave empty to use the API key's own athlete.",
+      "default": ""
+    }
+  }
 }

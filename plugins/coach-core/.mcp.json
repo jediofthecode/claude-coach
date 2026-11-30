@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "intervals-icu": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/skills/intervals-icu/scripts/icu_mcp.py"
+      ],
+      "env": {
+        "INTERVALS_ICU_API_KEY": "${user_config.intervals_icu_api_key}",
+        "INTERVALS_ICU_ATHLETE_ID": "${user_config.intervals_icu_athlete_id}",
+        "INTERVALS_ICU_API_KEY_FALLBACK": "${INTERVALS_ICU_API_KEY:-}",
+        "INTERVALS_ICU_ATHLETE_ID_FALLBACK": "${INTERVALS_ICU_ATHLETE_ID:-}",
+        "CLAUDE_COACH_HOME": "${CLAUDE_COACH_HOME:-}"
+      }
+    },
+    "coach-data": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/skills/training-review/scripts/coach_data_mcp.py"
+      ],
+      "env": {
+        "CLAUDE_COACH_HOME": "${CLAUDE_COACH_HOME:-}"
+      }
+    }
+  }
+}

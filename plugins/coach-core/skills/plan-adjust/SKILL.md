@@ -9,6 +9,11 @@ Life-proofs the week. The goal is not to save the plan but to get the most
 useful training out of what the athlete can actually do now, without trying
 to make up lost load.
 
+
+With a coach workspace (`coach-workspace`), the current week is the latest
+plan revision; save the adjustment and a new plan revision as in the
+`/coach-adjust` command.
+
 ## 1. Get the current week
 
 Use the week plan from this conversation if there is one. Otherwise ask the
@@ -61,6 +66,8 @@ If an outdoor-only effort can't be done, use the indoor version.
    (Day | Indoor workout (+ file) | Outdoor workout | Coach notes), with
    changed rows marked ✏️ and the reason in Coach notes.
 3. New workout files only for sessions that changed, sent after the table.
+   If the week is on the intervals.icu calendar, offer to update it; on yes,
+   `push_week` the revised week (`intervals-icu`).
 4. A one-line note for the next `training-review` (e.g. "ill Wed–Thu, 2 days
    off"), so missed load isn't read as poor recovery.
 5. The one-line disclaimer from `coaching-safety`.

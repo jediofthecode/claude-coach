@@ -16,6 +16,10 @@ python3 scripts/zones.py --ftp <W> [--lthr <bpm>] [--max-hr <bpm>] [--weight <kg
 
 - **FTP**: `working_threshold.cycling_ftp_w` if set, otherwise
   `sports.cycling.metrics.ftp_w`. Say which one and its date.
+- **Indoor FTP**: if the profile has one (see "Which cycling FTP" in
+  `athlete-intake/references/profile-schema.md`), run the script once per FTP
+  and give two power tables, indoor and outdoor; HR zones are shared. Without
+  one, a single table covers both.
 - **Heart rate**: LTHR if known (Friel zones). If only max HR is known, the
   script gives approximate zones from % of max HR; label them approximate.
   Never estimate LTHR or max HR from age.
@@ -40,7 +44,8 @@ Sweet spot is a band across upper Z3 and lower Z4, not a separate zone.
 
 ## How zones are used in sessions
 
-- **Indoor (ERG / structured)**: targets as % FTP or watts from the table.
+- **Indoor (ERG / structured)**: targets as % FTP or watts from the table
+  (the indoor table when there is one).
 - **Outdoor**: steady rides target **NP** within the zone, with a cap on
   climbs (e.g. Z2 ride: NP in upper Z2, climbs under the top of Z3). Intervals
   target average power for the rep.
