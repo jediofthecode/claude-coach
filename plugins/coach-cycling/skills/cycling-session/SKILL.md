@@ -67,12 +67,16 @@ For each session produce:
 1. **Name and purpose** (one line), family and step (e.g. "Sweet spot, step 4: 3×15").
 2. **Indoor version** as canonical workout JSON for `workout-export`
    (warm-up, main set, cool-down; % FTP targets; cadence where it matters).
-   Long Z2: follow `preferences.indoor_z2_style`; always add the open-ride
-   option (`weekly-plan`).
-3. **Outdoors** via `outdoor-ride`: either the same workout with outdoor
-   targets, or, for sessions hard to ride outside (long sweet-spot or
-   threshold blocks), an alternative fitted to the terrain with the same
-   training stimulus (e.g. 3×12' → 4×8'30 on an 8'30 climb).
+   Long Z2 indoors is an indoor variant, broken up so hours on the trainer
+   stay bearable (10' Z2 / 1' easy, or 20–30' blocks changing cadence or
+   power within Z2), per `preferences.indoor_z2_style`; same stimulus as the
+   steady ride (`stimulus.py`). Always add the open-ride option
+   (`weekly-plan`).
+3. **Outdoors** via `outdoor-ride`: the same workout with outdoor targets,
+   the steady ride for long Z2 (the indoor side is the variant), or, for
+   sessions hard to ride outside (long sweet-spot or threshold blocks), an
+   alternative fitted to the terrain with the same training stimulus (e.g.
+   3×12' → 4×8'30 on an 8'30 climb).
 4. **Coach notes**: priority (key / supporting / optional), what to record
    (power of first and last rep, RPE), fuelling for sessions over 90 min.
 

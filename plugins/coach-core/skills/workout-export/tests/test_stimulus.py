@@ -66,6 +66,27 @@ class StimulusTest(unittest.TestCase):
         self.assertFalse(r["same_stimulus"])
         self.assertTrue(r["issues"][0].startswith("load"))
 
+    def test_indoor_variants_of_a_long_z2_ride(self):
+        outdoor = {"name": "Z2 3h", "sport": "cycling", "steps": [
+            {"type": "steady", "duration_s": 10800, "target": {"type": "power_pct", "low": 0.66, "high": 0.74}}]}
+        ten_one = {"name": "Z2 10/1", "sport": "cycling", "steps": [
+            {"type": "warmup", "duration_s": 600, "target": {"type": "power_pct", "from": 0.5, "to": 0.68}},
+            {"type": "repeat", "count": 15, "steps": [
+                {"type": "interval", "duration_s": 600, "target": {"type": "power_pct", "low": 0.68, "high": 0.75}},
+                {"type": "recovery", "duration_s": 60, "target": {"type": "power_pct", "value": 0.55}}]},
+            {"type": "cooldown", "duration_s": 300, "target": {"type": "power_pct", "from": 0.6, "to": 0.5}}]}
+        blocks = {"name": "Z2 6x30", "sport": "cycling", "steps": [
+            {"type": "repeat", "count": 3, "steps": [
+                {"type": "steady", "duration_s": 1800, "target": {"type": "power_pct", "low": 0.64, "high": 0.7},
+                 "cadence": 95},
+                {"type": "steady", "duration_s": 1800, "target": {"type": "power_pct", "low": 0.7, "high": 0.75},
+                 "cadence": 80}]}]}
+        for variant in (ten_one, blocks):
+            r = st.compare(outdoor, variant)
+            self.assertTrue(r["same_stimulus"], (variant["name"], r["issues"]))
+        two_hours = {**blocks, "steps": [{**blocks["steps"][0], "count": 2}]}
+        self.assertFalse(st.compare(outdoor, two_hours)["same_stimulus"])
+
     def test_running_and_hr_targets_are_refused(self):
         run = {"name": "R", "sport": "running", "steps": [
             {"type": "steady", "duration_s": 600, "target": {"type": "pace", "low_s_per_km": 300, "high_s_per_km": 290}}]}

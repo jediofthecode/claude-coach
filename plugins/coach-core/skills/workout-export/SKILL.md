@@ -44,11 +44,12 @@ python3 scripts/workout_export.py <workout.json> --format zwo --format fit --ftp
   `mrc`) use the indoor FTP if the profile has one; outdoor sessions use the
   outdoor FTP ("Which cycling FTP" in
   `athlete-intake/references/profile-schema.md`).
-- **Outdoor alternative** of a cycling session (only sessions that have
-  one, `outdoor-ride`): first check it gives the same stimulus as the
-  indoor version, `python3 scripts/stimulus.py <indoor.json> <outdoor.json>`
-  (time in each work band within 10%, intensity within 3% FTP, no less
-  load); then, for Garmin users, one more `.fit` named
+- **Variants** of a cycling session (an outdoor alternative from
+  `outdoor-ride`, or an indoor variant such as long Z2 in blocks): first
+  check the variant gives the same stimulus as the session as prescribed,
+  `python3 scripts/stimulus.py <prescribed.json> <variant.json>` (time in
+  each work band within 10%, intensity within 3% FTP, load within limits).
+  For Garmin users an outdoor alternative also gets a `.fit` named
   `<indoor file name>_outdoor` with the outdoor FTP. Zwift/ERG/MRC are
   indoor only.
 - On error, fix the JSON. Don't switch to writing the file by hand.

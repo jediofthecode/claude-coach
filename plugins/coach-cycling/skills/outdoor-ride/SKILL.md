@@ -15,7 +15,9 @@ say so once and suggest `local-scouting`.
 Not every session does; an alternative is there for sessions that are hard
 to ride outdoors, not as a rule.
 - **Rides outdoors as written** (no alternative, Outdoor column "same
-  workout" with outdoor targets): endurance and recovery rides (section 1),
+  workout, no separate outdoor version needed" with outdoor targets):
+  endurance and recovery rides (section 1, the steady ride; their indoor
+  side is the variant),
   short reps (VO2max, 30/15s, sprints, openers) on a safe flat or climb, and
   any interval set that `fit_reps.py` leaves unchanged on a reachable
   segment.
@@ -35,7 +37,9 @@ indoor for that day. Never offer an alternative that does less, or more.
 
 Target **NP** in the zone (e.g. upper Z2) with a cap on climbs (top of Z3 for
 Z2 rides), plus HR cap if the athlete uses one. Suggest a route type, not a
-route: "rolling, avoid long steep climbs".
+route: "rolling, avoid long steep climbs". Outdoors a long Z2 ride stays one
+steady ride: the terrain keeps it varied. It's the indoor side that gets
+broken into blocks (`cycling-session`).
 
 ## 2. Interval sessions: pick the segment
 

@@ -74,15 +74,21 @@ export in the workspace; the loop is the same.
 - **Adapts to life.** Ill on Wednesday, only 40 minutes on Thursday? The rest
   of the week is re-planned without trying to make up lost training.
 - **Indoors or outdoors, decided on the day, same training effect.** Every
-  ride can be done either way, so the weather decides, not the plan. Most
-  sessions ride outdoors as written. Where one is hard to do outside (say
-  20–30' sweet-spot blocks that traffic would break up), the coach adds an
-  outdoor alternative fitted to the climbs and roads near you (3×12' sweet
-  spot becomes 4×8'30 on an 8'30 climb), checked by a script to give the
-  same stimulus: same time in zone, same intensity, no less load. On your
-  intervals.icu calendar the alternative is written under the workout; say
-  "riding outside today" and the coach swaps it. Running hill sessions get
-  the same terrain treatment.
+  ride can be done either way, so the weather decides, not the plan. Your
+  week comes as one table with an Indoor and an Outdoor column for every
+  day. Many sessions are the same both ways (the table says so); where one
+  side needs its own version, the coach writes it:
+  - **outdoors**, for sessions hard to do on real roads: 20–30' sweet-spot
+    blocks that traffic would break up become reps fitted to the climbs
+    near you (3×12' becomes 4×8'30 on an 8'30 climb);
+  - **indoors**, for sessions hard to sit through on a trainer: a 3-hour Z2
+    ride stays one steady ride outdoors but is broken into 10' / 1' or
+    30' blocks with cadence and power changes indoors.
+
+  A script checks that each version gives the same stimulus: same time in
+  zone, same intensity, same load. On your intervals.icu calendar an outdoor
+  alternative is written under the workout; say "riding outside today" and
+  the coach swaps it. Running hill sessions get the same terrain treatment.
 - **Workout files and calendar**: Zwift (`.zwo`), trainer apps (`.erg`,
   `.mrc`) and Garmin (`.fit`, cycling and running); approved weeks go on
   your intervals.icu calendar.

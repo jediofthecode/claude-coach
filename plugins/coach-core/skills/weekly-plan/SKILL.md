@@ -32,8 +32,9 @@ Ask for anything not already given, in one message:
 3. **Anything coming up**: travel, events, a big group ride, weather.
 
 If `preferences.indoor_z2_style` is not set, ask once: "Indoors, do you prefer
-long Z2 broken into intervals, or steady blocks?" and include the answer in
-the profile update.
+long Z2 broken into blocks (e.g. 10' on / 1' easy, or 20–30' blocks that
+change cadence or power), or steady?" and include the answer in the profile
+update. Until they answer, break it up (section 5).
 
 ## 2. Place the week
 
@@ -86,40 +87,51 @@ combined load; running time also has its own hard limit
 
 Every cycling session can be ridden indoors or outdoors, and the athlete
 chooses on the day, usually by the weather. Whichever they choose, they get
-the same training effect: that's the promise.
+the same training effect: that's the promise. The table always shows both
+columns; a session gets a separate variant only where one side needs it,
+and the variant can go either way.
 
-- **One workout when it rides outdoors as written.** Endurance rides, short
-  reps and efforts that fit the athlete's roads or climbs as they are need
-  nothing more: the Outdoor column says "same workout" plus the outdoor
-  targets (NP, zones, outdoor FTP). Don't invent an alternative for these.
-- **An outdoor alternative only when the session is hard to ride outside**,
-  e.g. 20–30' sweet spot or threshold blocks that traffic and junctions
-  would break up. `outdoor-ride` reshapes it to the athlete's terrain and
-  decides whether it's needed.
-- **Same stimulus, checked.** An alternative must pass `workout-export`'s
-  `stimulus.py` against the indoor version: same time in each work band
-  (±10%), same intensity (±3% FTP), no less load. If it doesn't pass and
-  can't be reworked, recommend indoor for that day and say why; never offer
-  an alternative that gives less (or more) than the plan.
-- **Indoor** is the structured version, shaped by
-  `preferences.indoor_z2_style`:
-  - `intervals` (default if unknown): break long Z2 into blocks to keep it
-    interesting (e.g. 10' Z2 / 1' easy, cadence changes).
-  - `steady`: continuous Z2 blocks.
-  Produce workout files via `workout-export` in the athlete's formats.
+- **Same workout both ways** when it works indoors and out as written
+  (short reps, efforts that fit the athlete's roads or climbs as they
+  are): the Outdoor column gives the outdoor targets (NP, zones, outdoor
+  FTP) and says no separate outdoor version is needed. Don't invent one.
+- **Outdoor alternative** when the session is hard to ride outside, e.g.
+  20–30' sweet spot or threshold blocks that traffic and junctions would
+  break up. `outdoor-ride` decides whether it's needed and fits it to the
+  athlete's terrain.
+- **Indoor variant** when the session is hard to ride inside: long steady
+  rides. Outdoors 3h of Z2 is fine as one ride, the terrain keeps it
+  interesting; indoors, the same power for hours with no change is mentally
+  draining. Break it up, shaped by `preferences.indoor_z2_style`:
+  - `intervals` (default if unknown): 10' Z2 / 1' easy, or 20–30' blocks
+    that change something each block (upper/lower Z2, cadence 85 → 95 →
+    75, a few short tempo lifts only if the plan has them).
+  - `steady`: continuous Z2, if the athlete asked for it.
+  The outdoor version stays the steady ride (NP target, climb cap).
+- **Same stimulus, checked.** A variant (either direction) must pass
+  `workout-export`'s `stimulus.py` against the session as prescribed: same
+  time in each work band (±10%), same intensity (±3% FTP), load within the
+  limits (±10% for endurance rides). If it doesn't pass and can't be
+  reworked, recommend the other side for that day and say why; never offer
+  a variant that gives less (or more) than the plan.
 - **Open-ride option for every Z2 session**: always add a line such as
   "or free ride in Zwift / outdoors: 2h at NP 200–215 W, HR under 145".
   Many athletes ride long Z2 as group or free rides in winter.
-- **Files**: with Garmin (`fit` in their cycling formats), an alternative is
-  also exported as `<indoor file name>_outdoor.fit` with the outdoor FTP.
-- **Sessions block**: a session with an alternative carries it under
-  `outdoor` (`main_set`, `minutes`, `files`), so the review compares against
-  whichever version was ridden.
+- **Files** via `workout-export` in the athlete's formats for the indoor
+  workout; with Garmin (`fit` in their cycling formats), an outdoor
+  alternative is also exported as `<indoor file name>_outdoor.fit` with the
+  outdoor FTP.
+- **Sessions block**: a session with an outdoor alternative carries it
+  under `outdoor` (`main_set`, `minutes`, `files`), so the review compares
+  against whichever version was ridden. An indoor variant of a steady ride
+  is the indoor `main_set` (e.g. "18x10' Z2 / 1' easy"), with the outdoor
+  `main_set` "3h Z2 steady".
 - **Coach notes** may say which version you'd pick if the weather allows;
   neither is required (except indoor-only days or no fitting terrain).
   Approving the week approves both.
 
-On indoor-only days give only the indoor version.
+On indoor-only days give only the indoor version (Outdoor column: "indoor
+only" and why).
 
 ## Output
 
@@ -133,9 +145,13 @@ On indoor-only days give only the indoor version.
    - **Day**: weekday and date. Rest days stay in the table.
    - **Indoor workout**: name, duration, structure with target watts/zones,
      and the file name if a file was made. Running: `—`.
-   - **Outdoor workout**: "same workout" with outdoor targets, or the
-     outdoor alternative when the session needs one; for running, the
-     workout (paces in the athlete's unit: min/km or min/mile).
+   - **Outdoor workout**: always filled in. The outdoor alternative when
+     the session has one; otherwise the outdoor targets with "same workout,
+     no separate outdoor version needed" (or the steady outdoor ride when
+     the indoor side is the variant). For running, the workout (paces in
+     the athlete's unit: min/km or min/mile).
+   - Show the whole week, every day, in this table: the athlete chooses
+     from it during the week.
    - **Coach notes**: why the session matters, priority (key / supporting /
      optional), indoor vs outdoor recommendation, fuelling for long sessions,
      what to note afterwards (RPE, HR on the last rep).
