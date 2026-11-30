@@ -28,7 +28,7 @@ import icu_client as icu  # noqa: E402
 import wellness_store as wst  # noqa: E402
 from mcp_stdio import PROTOCOLS, StdioServer, ToolError  # noqa: E402,F401
 
-SERVER = {"name": "claude-coach-intervals", "version": "0.7.3"}
+SERVER = {"name": "claude-coach-intervals", "version": "0.7.4"}
 INSTRUCTIONS = ("intervals.icu for the claude-coach plugin. Follow the intervals-icu skill: sync "
                 "activities into the coach workspace before reviews, compare athlete_settings with "
                 "athlete.yaml, and push a week's workouts only after the athlete approved that week.")

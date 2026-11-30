@@ -50,7 +50,7 @@ def climb_minutes(length_km: float, gradient_pct: float, rider_kg: float, power_
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--length-km", type=float, required=True)
-    ap.add_argument("--gradient", type=float, required=True, help="average gradient in %")
+    ap.add_argument("--gradient", type=float, required=True, help="average gradient in %%")
     ap.add_argument("--rider-kg", type=float, required=True)
     ap.add_argument("--bike-kg", type=float, default=DEFAULTS["bike_kg"])
     ap.add_argument("--power", type=float, action="append", required=True)

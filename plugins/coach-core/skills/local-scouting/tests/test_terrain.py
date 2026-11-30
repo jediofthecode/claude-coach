@@ -95,6 +95,13 @@ class FitRepsTest(unittest.TestCase):
         self.assertEqual(c["decision"], "indoor")
         self.assertIn("time", c["note"])
 
+    def test_climb_time_help_works(self):
+        import subprocess
+        script = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "climb_time.py"
+        r = subprocess.run([sys.executable, "-I", str(script), "--help"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("gradient in %", r.stdout)
+
     def test_parse_segment(self):
         self.assertEqual(fit_reps.parse_segment("Col = du x=8.5,6"),
                          {"name": "Col = du x", "minutes": 8.5, "return_min": 6.0, "when": "any"})

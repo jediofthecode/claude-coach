@@ -87,7 +87,7 @@ def latest_plan(root: pathlib.Path, week: str) -> pathlib.Path | None:
 
 
 class Server(StdioServer):
-    SERVER = {"name": "claude-coach-data", "version": "0.7.3"}
+    SERVER = {"name": "claude-coach-data", "version": "0.7.4"}
     INSTRUCTIONS = ("Read-only analysis of the claude-coach workspace (activities, wellness, plans), "
                     "used by the coach's training-analyst agent.")
     TOOLS = TOOLS

@@ -43,7 +43,7 @@ decisions, dated) and `CLAUDE.md` (authoring rules).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.7.3, coach-cycling 0.3.3, coach-running 0.1.3.
+- **Versions** — coach-core 0.7.4, coach-cycling 0.3.4, coach-running 0.1.3.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:
   `python3 build.py check`, all tests (README → Development), and
@@ -75,9 +75,11 @@ is decided from the athlete's own terrain (`fit_reps.py --segment ...`,
 in `/coach-setup` (local-scouting). One calendar event per session with
 the alternative in its notes; "riding outside today" (`/coach-adjust`)
 swaps it (`push_week` `replaces`). Rules: `weekly-plan` section 5,
-`outdoor-ride` section 0, `intervals-icu` "Swap on the day". The swap is
-tested against a fake API only: check it live (push a week, swap a day,
-swap back, confirm the other days stay and the notes show).
+`outdoor-ride` section 0, `intervals-icu` "Swap on the day". Live-checked
+2026-11-30: a real week pushed with `other_version` shows the coach notes
+and the outdoor alternative above the file's steps (a GET straight after
+the push can still return the file's text alone; it settles within
+seconds). Still to check live: the swap itself (`replaces`), and back.
 
 ## Next step
 
