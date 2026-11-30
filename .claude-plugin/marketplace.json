@@ -4,14 +4,14 @@
     "name": "Patrick Johnson"
   },
   "metadata": {
-    "description": "Multi-sport coaching skills for Claude: athlete intake, planning, session design, export and review.",
-    "version": "0.1.0"
+    "description": "Claude as your cycling and running coach: a periodised season, planned week by week from your data, wellness and availability.",
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "coach-core",
       "source": "./plugins/coach-core",
-      "description": "Sport-agnostic coaching: athlete profile, season goals, weekly planning and review, plan adjustments, status checks, safety rules, local terrain scouting (cycling and running), and workout export (Zwift, ERG/MRC, Garmin FIT)."
+      "description": "Sport-agnostic coaching: athlete profile, season goals, weekly planning and review, plan adjustments, status checks, safety rules, local terrain scouting (cycling and running), workout export (Zwift, ERG/MRC, Garmin FIT), and in Claude Code an intervals.icu connection, a training-analyst agent and a weekly scheduled run."
     },
     {
       "name": "coach-cycling",

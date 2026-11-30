@@ -33,7 +33,10 @@ complete ISO week.
 3. `compliance` for the week.
 4. `wellness_trends` until the week's Sunday (skip if no wellness stored).
 5. For each key session: `activities` for that day (or the day it was moved
-   to) and compare with the plan's `main_set`, `minutes` and target.
+   to) and compare with the version ridden: an indoor activity with the
+   plan's `main_set`, `minutes` and target, an outdoor one with its
+   `outdoor` alternative if the session has one, else the same `main_set`
+   (outdoor FTP). Say which version was ridden.
 6. If the intervals.icu tools are available: `athlete_settings`, and
    `calendar` for the coming week (races, notes, workouts the athlete added).
 

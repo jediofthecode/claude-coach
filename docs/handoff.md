@@ -43,7 +43,7 @@ decisions, dated) and `CLAUDE.md` (authoring rules).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.6.1, coach-cycling 0.2.1, coach-running 0.1.1.
+- **Versions** — coach-core 0.7.0, coach-cycling 0.3.0, coach-running 0.1.1.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:
   `python3 build.py check`, all tests (README → Development), and
@@ -62,6 +62,17 @@ to confirm". Never pushes to or changes the intervals.icu calendar.
 launch and skips what's done. Setup guide: README → "Weekly scheduled run";
 `/coach-setup` step 8 offers to create the task (only on the athlete's yes).
 Patrick chose not to create the task yet: do it once the plugin is installed.
+
+## Indoor or outdoor on the day (2026-11-30)
+
+Every ride can be done indoors or outdoors with the same training effect;
+an outdoor alternative only for sessions hard to ride outside, checked by
+`workout-export/scripts/stimulus.py`. One calendar event per session with
+the alternative in its notes; "riding outside today" (`/coach-adjust`)
+swaps it (`push_week` `replaces`). Rules: `weekly-plan` section 5,
+`outdoor-ride` section 0, `intervals-icu` "Swap on the day". The swap is
+tested against a fake API only: check it live (push a week, swap a day,
+swap back, confirm the other days stay and the notes show).
 
 ## Next step
 

@@ -69,8 +69,10 @@ For each session produce:
    (warm-up, main set, cool-down; % FTP targets; cadence where it matters).
    Long Z2: follow `preferences.indoor_z2_style`; always add the open-ride
    option (`weekly-plan`).
-3. **Outdoor version** via `outdoor-ride`, which always reshapes the main
-   set to the athlete's terrain (e.g. 3×12' → 4×8'30 on an 8'30 climb).
+3. **Outdoors** via `outdoor-ride`: either the same workout with outdoor
+   targets, or, for sessions hard to ride outside (long sweet-spot or
+   threshold blocks), an alternative fitted to the terrain with the same
+   training stimulus (e.g. 3×12' → 4×8'30 on an 8'30 climb).
 4. **Coach notes**: priority (key / supporting / optional), what to record
    (power of first and last rep, RPE), fuelling for sessions over 90 min.
 

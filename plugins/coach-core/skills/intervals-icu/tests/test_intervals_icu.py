@@ -311,6 +311,53 @@ class PushTest(ServerBase):
         self.assertEqual([e["name"] for e in out["removed"]], ["B"])
         self.assertEqual(sorted(e["name"] for e in self.api.events_db), ["A", "Athlete's own"])
 
+    def test_other_version_in_the_notes(self):
+        f = self.workout("W49_Sat_SS_3x12.zwo")
+        payload(self.call("push_week", week="2026-W49", workouts=[
+            {"date": "2026-12-05", "file": f, "indoor": True, "description": "Key session.",
+             "other_version": "4x8'30 on the long climb at 88-93% FTP"}]))
+        d = self.api.events_db[0]["description"]
+        self.assertTrue(d.startswith("Key session.\n\nOutdoor version: 4x8'30 on the long climb"))
+        self.assertIn("Tell the coach", d)
+        self.assertIn("Endurance from file.", d)  # the file's steps stay below
+        self.assertIn("Indoor version: x", icu.other_version_note(False, "x"))
+        self.assertIsNone(icu.other_version_note(True, "  "))
+
+    def test_swap_a_day_keeps_the_rest_of_the_week(self):
+        indoor, tue = self.workout("W49_Sat_SS_3x12.zwo"), self.workout("W49_Tue_Z2.zwo")
+        d = self.root / "workouts" / "2026-W49"
+        outdoor = d / "W49_Sat_SS_3x12_outdoor.fit"
+        sys.path.insert(0, str(WORKOUT_EXPORT / "scripts"))
+        import workout_export as we
+        w = json.loads((WORKOUT_EXPORT / "tests" / "fixtures" / "z2_6x10.json").read_text())
+        outdoor.write_bytes(we.to_fit(w, ftp=300))
+        payload(self.call("push_week", week="2026-W49", workouts=[
+            {"date": "2026-12-01", "file": tue, "indoor": True},
+            {"date": "2026-12-05", "file": indoor, "indoor": True, "other_version": "outdoor text"}]))
+        out = payload(self.call("push_week", week="2026-W49", replace=False, workouts=[
+            {"date": "2026-12-05", "file": str(outdoor), "indoor": False, "replaces": "W49_Sat_SS_3x12.zwo",
+             "other_version": "3x12 sweet spot on the trainer"}]))
+        self.assertEqual([e["name"] for e in out["removed"]], ["W49_Sat_SS_3x12"])
+        names = sorted((e["name"], e["type"]) for e in self.api.events_db)
+        self.assertEqual(names, [("W49_Sat_SS_3x12_outdoor", "Ride"), ("W49_Tue_Z2", "VirtualRide")])
+        sat = next(e for e in self.api.events_db if e["name"].endswith("outdoor"))
+        self.assertIn("Indoor version: 3x12 sweet spot", sat["description"])
+        # swapping back works the same way; replaces takes a stem too
+        payload(self.call("push_week", week="2026-W49", replace=False, workouts=[
+            {"date": "2026-12-05", "file": indoor, "indoor": True, "replaces": "W49_Sat_SS_3x12_outdoor"}]))
+        self.assertEqual(sorted(e["name"] for e in self.api.events_db), ["W49_Sat_SS_3x12", "W49_Tue_Z2"])
+        r = self.call("push_week", week="2026-W49", replace=False, workouts=[
+            {"date": "2026-12-05", "file": indoor, "replaces": "W49_Sat_SS_3x12.zwo"}])
+        self.assertIn("replace itself", text(r))
+
+    def test_swap_never_removes_events_the_coach_did_not_create(self):
+        f = self.workout("W49_Sat_SS_3x12_outdoor.zwo")
+        self.api.events_db.append({"id": 1, "category": "WORKOUT", "start_date_local": "2026-12-05T00:00:00",
+                                   "name": "Athlete's own", "external_id": "garmin:W49_Sat_SS_3x12"})
+        payload(self.call("push_week", week="2026-W49", replace=False, workouts=[
+            {"date": "2026-12-05", "file": f, "replaces": "W49_Sat_SS_3x12"}]))
+        self.assertIn("Athlete's own", [e["name"] for e in self.api.events_db])
+
     def test_push_validation(self):
         f = self.workout()
         bad = [

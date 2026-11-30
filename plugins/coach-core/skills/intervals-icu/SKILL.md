@@ -69,6 +69,19 @@ Wellness, settings and the calendar work either way.
   coach notes, `minutes` and planned `load`. intervals.icu recomputes
   duration and load from the file; the coach notes appear above its workout
   text.
+- **Indoor and outdoor**: one event per cycling session (two would double
+  the planned load). Push the indoor version; when the session has an
+  outdoor alternative, put it in `other_version` (one or two lines: targets
+  and where), so the athlete can choose on the day from the calendar. A
+  session that rides outdoors as written needs no swap: the athlete just
+  rides it outside.
+- **Swap on the day** (outdoor alternative instead, or back indoors): the
+  athlete's request is the approval, no need to ask again. `push_week` that
+  week with `replace: false` and one entry: the other version's file
+  (outdoor: the `_outdoor.fit`, `indoor: false`, `type: Ride`),
+  `replaces` = the file now on the calendar, and `other_version` = the
+  version swapped out. Without an outdoor file, swap only the notes: push
+  the same file again with the outdoor version as `description`.
 - Re-pushing the same week updates it; `replace` (default) removes coach
   workouts no longer in the plan, e.g. after `plan-adjust`. Use
   `remove_coach_workouts` when a week is cancelled.

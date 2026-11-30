@@ -82,10 +82,26 @@ combined load; running time also has its own hard limit
   athlete's `terrain` with `local-scouting`'s `fit_reps.py`. Workout files for any sport
   come from `workout-export`, in the formats in `preferences.workout_files`.
 
-## 5. Cycling: two versions of each session
+## 5. Cycling: ride it indoors or outdoors, same training effect
 
-For every cycling session give both:
-- **Indoor** — the structured version, shaped by
+Every cycling session can be ridden indoors or outdoors, and the athlete
+chooses on the day, usually by the weather. Whichever they choose, they get
+the same training effect: that's the promise.
+
+- **One workout when it rides outdoors as written.** Endurance rides, short
+  reps and efforts that fit the athlete's roads or climbs as they are need
+  nothing more: the Outdoor column says "same workout" plus the outdoor
+  targets (NP, zones, outdoor FTP). Don't invent an alternative for these.
+- **An outdoor alternative only when the session is hard to ride outside**,
+  e.g. 20–30' sweet spot or threshold blocks that traffic and junctions
+  would break up. `outdoor-ride` reshapes it to the athlete's terrain and
+  decides whether it's needed.
+- **Same stimulus, checked.** An alternative must pass `workout-export`'s
+  `stimulus.py` against the indoor version: same time in each work band
+  (±10%), same intensity (±3% FTP), no less load. If it doesn't pass and
+  can't be reworked, recommend indoor for that day and say why; never offer
+  an alternative that gives less (or more) than the plan.
+- **Indoor** is the structured version, shaped by
   `preferences.indoor_z2_style`:
   - `intervals` (default if unknown): break long Z2 into blocks to keep it
     interesting (e.g. 10' Z2 / 1' easy, cadence changes).
@@ -94,9 +110,14 @@ For every cycling session give both:
 - **Open-ride option for every Z2 session**: always add a line such as
   "or free ride in Zwift / outdoors: 2h at NP 200–215 W, HR under 145".
   Many athletes ride long Z2 as group or free rides in winter.
-- **Outdoor** — the same purpose on real roads: target NP / zones, and key
-  efforts placed on segments from `terrain` (via `outdoor-ride`). If no
-  terrain fits the effort, say so and recommend indoor for that day.
+- **Files**: with Garmin (`fit` in their cycling formats), an alternative is
+  also exported as `<indoor file name>_outdoor.fit` with the outdoor FTP.
+- **Sessions block**: a session with an alternative carries it under
+  `outdoor` (`main_set`, `minutes`, `files`), so the review compares against
+  whichever version was ridden.
+- **Coach notes** may say which version you'd pick if the weather allows;
+  neither is required (except indoor-only days or no fitting terrain).
+  Approving the week approves both.
 
 On indoor-only days give only the indoor version.
 
@@ -112,8 +133,9 @@ On indoor-only days give only the indoor version.
    - **Day**: weekday and date. Rest days stay in the table.
    - **Indoor workout**: name, duration, structure with target watts/zones,
      and the file name if a file was made. Running: `—`.
-   - **Outdoor workout**: the outdoor version; for running, the workout
-     (paces in the athlete's unit: min/km or min/mile).
+   - **Outdoor workout**: "same workout" with outdoor targets, or the
+     outdoor alternative when the session needs one; for running, the
+     workout (paces in the athlete's unit: min/km or min/mile).
    - **Coach notes**: why the session matters, priority (key / supporting /
      optional), indoor vs outdoor recommendation, fuelling for long sessions,
      what to note afterwards (RPE, HR on the last rep).
@@ -127,7 +149,10 @@ On indoor-only days give only the indoor version.
 **intervals.icu calendar** (when the `intervals-icu` tools are available):
 before planning, read `calendar` for the week and respect races, notes and
 workouts the athlete added. After the athlete approves the week, push it with
-`push_week` without asking again (one file per session: `.zwo` for indoor
-cycling if exported, else `.fit`/`.erg`/`.mrc`; `.fit` for running), then say
-what was pushed.
+`push_week` without asking again, then say what was pushed. One event per
+session, never two (two would double the planned load in intervals.icu):
+cycling goes up as the indoor version (`.zwo` if exported, else
+`.fit`/`.erg`/`.mrc`), with the outdoor alternative, when there is one, in
+`other_version` so the athlete sees it on the calendar and can ask the
+coach to swap on the day (`plan-adjust`); `.fit` for running.
 5. The one-line disclaimer from `coaching-safety`.

@@ -292,6 +292,26 @@ def week_prefix(week: str) -> str:
     return f"{COACH_PREFIX}{week}:"
 
 
+def other_version_note(indoor, text: str | None) -> str | None:
+    """The day's other version (outdoor for an indoor workout, indoor for an outdoor one), so
+    the athlete can choose on the day from the calendar itself."""
+    if not text or not str(text).strip():
+        return None
+    label = {True: "Outdoor version", False: "Indoor version"}.get(indoor, "Other version")
+    return (f"{label}: {str(text).strip()}\n"
+            "Riding the other version? Tell the coach and it swaps this workout on your calendar.")
+
+
+def ext_id_for(week: str, file_name: str) -> str:
+    """external_id of the coach workout pushed from this file (name or stem) in this week."""
+    stem = pathlib.PurePath(str(file_name)).name
+    for ext in WORKOUT_EXTS:
+        if stem.lower().endswith(ext):
+            stem = stem[: -len(ext)]
+            break
+    return week_prefix(week) + _slug(stem)
+
+
 def with_coach_notes(notes: str | None, description: str | None) -> str | None:
     """Coach notes above the workout text intervals.icu derived from the file (the steps are
     still parsed from the text below; checked live)."""
@@ -350,8 +370,9 @@ def check_workout_file(path: pathlib.Path, allowed_root: pathlib.Path | None) ->
 
 def workout_events(week: str, workouts: list[dict], allowed_root: pathlib.Path | None) -> list[dict]:
     """EventEx bodies for a week's planned workouts (category WORKOUT, external_id per file).
-    Coach notes are returned under the private key "_notes" (applied after upload, because
-    intervals.icu replaces the description with the file's own)."""
+    Coach notes (with the day's other version) are returned under the private key "_notes"
+    (applied after upload, because intervals.icu replaces the description with the file's own);
+    "_replaces" names the coach workout this one swaps out (indoor <-> outdoor)."""
     first, last = week_dates(week)
     events, ids = [], set()
     for w in workouts:
@@ -373,8 +394,15 @@ def workout_events(week: str, workouts: list[dict], allowed_root: pathlib.Path |
               "filename": path.name, "file_contents_base64": base64.b64encode(data).decode()}
         if w.get("indoor") is not None:
             ev["indoor"] = bool(w["indoor"])
-        if w.get("description"):
-            ev["_notes"] = str(w["description"])
+        notes = "\n\n".join(x for x in (str(w.get("description") or "").strip(),
+                                        other_version_note(w.get("indoor"), w.get("other_version"))) if x)
+        if notes:
+            ev["_notes"] = notes
+        if w.get("replaces"):
+            old = ext_id_for(week, w["replaces"])
+            if old == ext_id:
+                raise IcuError(f"{path.name} can't replace itself")
+            ev["_replaces"] = old
         if w.get("minutes"):
             ev["moving_time"] = int(round(float(w["minutes"]) * 60))
         if w.get("load"):

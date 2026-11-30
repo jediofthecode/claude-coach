@@ -36,8 +36,9 @@ Hard limits for this run:
 4. Draft (only if `do_draft`): follow `weekly-plan` for `plan_week` with the
    profile's default `availability` and the review, as if the athlete had
    checked in with "no changes". If `plan_week_started` is true (late run),
-   plan only from today to Sunday and say so. List sessions without
-   workout files. Save in the draft format of `coach-workspace`'s
+   plan only from today to Sunday and say so. Indoor and outdoor as in an
+   agreed plan (an outdoor alternative only where a session needs one);
+   list sessions without workout files. Save in the draft format of `coach-workspace`'s
    `references/entry-formats.md` with `new-entry drafts --week <plan_week>`.
    Follow `coaching-safety` exactly as for an agreed plan.
 5. Notify the athlete (PushNotification when available), one line under 200

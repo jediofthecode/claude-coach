@@ -1,9 +1,16 @@
 # claude-coach
 
-An adaptive endurance coach for Claude, built as a set of skills.
-It plans your season, then coaches you **one week at a time** from your
-training data and availability, and adjusts mid-week when life gets in the
-way. Cycling and running (road and trail), separately or together.
+**Claude as your cycling coach.** You set the goal; the coach builds a
+periodised season around your events, then coaches you **one week at a time**:
+it reads what you actually did, how your body is responding and how much
+time you have next week, and plans accordingly. When life gets in the way
+mid-week, it re-plans the rest of the week. Running (road and trail) works
+the same way, on its own or alongside cycling.
+
+It's meant to be easy: connect intervals.icu once, and each Sunday the coach
+has already looked at your week and drafted the next one. You tell it how
+you feel and when you can train, approve the week, and the workouts land on
+your intervals.icu calendar and in your trainer app.
 
 > **Not medical advice.** These skills generate AI training guidance; nothing
 > here comes from a doctor or medical professional. Always consult a doctor
@@ -12,26 +19,92 @@ way. Cycling and running (road and trail), separately or together.
 
 ---
 
+## The weekly loop
+
+```mermaid
+flowchart LR
+    A["Sunday 19:00<br/>scheduled run"] --> B["Sync week<br/>(intervals.icu)"]
+    B --> C["Analyse<br/>(training-analyst)"]
+    C --> D["Review saved +<br/>next week drafted"]
+    D --> E["Notification:<br/>run /coach-week"]
+    E --> F["/coach-week<br/>availability + how you feel"]
+    F --> G{"You approve<br/>the week?"}
+    G -- "change it" --> F
+    G -- yes --> H["Week on your<br/>intervals.icu calendar"]
+    H --> I["Train"]
+    I -- "ill, short on time,<br/>missed a session" --> J["/coach-adjust"]
+    J --> I
+    I --> A
+```
+
+1. **Sunday evening, automatically** (Claude desktop app): the coach pulls
+   your activities and wellness from intervals.icu, analyses the week and
+   saves a review, drafts next week from your usual availability, and sends
+   you a notification. Nothing is sent anywhere yet.
+2. **You check in** with `/coach-week`: which days you can train next week
+   and how you feel. The coach adjusts the draft, explains what changed and
+   writes the workout files for your platforms (Zwift, ERG/MRC, Garmin).
+3. **You approve** (or ask for changes); only then does the week go on your
+   intervals.icu calendar, one workout per session with any outdoor
+   alternative written under it. On the day, ride it indoors or outdoors:
+   for a session with an alternative, tell the coach "riding outside today"
+   and it swaps the calendar.
+4. **During the week**, `/coach-adjust` re-plans the remaining days when
+   something comes up, without trying to make up lost training.
+5. **Any time**, `/coach-status`: where you are in the season, countdowns,
+   trends and flags.
+
+No scheduled run or no intervals.icu? Run `/coach-week` yourself with an
+export in the workspace; the loop is the same.
+
 ## What it does
 
 - **Season frame, weekly detail.** A periodised season (base → build → peak →
   taper) around your A/B/C events, but each week is planned only when you get
   there, from last week's data and how you feel.
+- **Analytics behind every week.** Planned vs done for each session; load
+  and block position (when a recovery week is due, load spikes, a hard limit
+  on running increases); interval progressions checked against your actual
+  reps; HRV and resting HR against your own 60-day baseline (Plews et al.);
+  a check that your platform FTP matches your working FTP. The analysis is
+  done by tested scripts, not guessed.
 - **Adapts to you over time.** Starts from industry defaults (3+1 blocks,
   3–5 day B-race taper) and learns from your data how you recover; your own
   stated preferences always win.
 - **Adapts to life.** Ill on Wednesday, only 40 minutes on Thursday? The rest
   of the week is re-planned without trying to make up lost training.
-- **Indoor and outdoor versions of every ride**, with the outdoor version
-  reshaped to the climbs and roads near you (e.g. 3×12' sweet spot becomes
-  4×8'30 on an 8'30 climb). Running hill sessions get the same treatment.
-- **Workout files** for Zwift (`.zwo`), trainer apps (`.erg`, `.mrc`) and
-  Garmin (`.fit`, cycling and running).
+- **Indoors or outdoors, decided on the day, same training effect.** Every
+  ride can be done either way, so the weather decides, not the plan. Most
+  sessions ride outdoors as written. Where one is hard to do outside (say
+  20–30' sweet-spot blocks that traffic would break up), the coach adds an
+  outdoor alternative fitted to the climbs and roads near you (3×12' sweet
+  spot becomes 4×8'30 on an 8'30 climb), checked by a script to give the
+  same stimulus: same time in zone, same intensity, no less load. On your
+  intervals.icu calendar the alternative is written under the workout; say
+  "riding outside today" and the coach swaps it. Running hill sessions get
+  the same terrain treatment.
+- **Workout files and calendar**: Zwift (`.zwo`), trainer apps (`.erg`,
+  `.mrc`) and Garmin (`.fit`, cycling and running); approved weeks go on
+  your intervals.icu calendar.
 - **Evidence-based prescriptions.** Coggan power zones, Friel heart-rate and
   running pace zones, Tim Cusick's interval progressions, pyramidal-then-
   polarized intensity distribution. Sources are named in the skills.
 - **Safety built in.** Doctor clearance gate, ~10% weekly load limit, a hard
   10% limit on running increases, illness and red-flag rules.
+
+## Two ways to use it
+
+| | Claude Code / Claude desktop app | Claude.ai (web, mobile) |
+|---|---|---|
+| Install | three plugins | skill zips |
+| Memory | workspace folder: profile, plans, reviews, activity and wellness history | you keep `athlete.yaml` and attach it |
+| Data | intervals.icu sync (activities, wellness, settings), CSV or `.fit` in a folder | attach a CSV export or `.fit` files |
+| Analysis | `training-analyst` agent with your whole history | the same scripts on what you attach |
+| Calendar | approved weeks pushed to intervals.icu | download the workout files |
+| Sunday run | optional scheduled task | — |
+
+The full ecosystem is in Claude Code and the desktop app; Claude.ai gives
+you the same coaching with a bit more copy and paste.
 
 ## What's in the box
 
@@ -50,12 +123,18 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 | `weekly-plan` | Next week's plan from the review, your availability and how you feel. |
 | `plan-adjust` | Mid-week changes: illness, less time, missed sessions, weather. |
 | `status-check` | Read-only overview: where you are in the season, countdowns, trends, targets, flags. |
-| `workout-export` | Writes `.zwo`, `.erg`, `.mrc` and Garmin `.fit` files from each session. |
+| `workout-export` | Writes `.zwo`, `.erg`, `.mrc` and Garmin `.fit` files from each session, and checks an outdoor alternative gives the same stimulus as the indoor session. |
 | `intervals-icu` | Claude Code: syncs activities, wellness and settings from intervals.icu and puts approved weeks on its calendar. |
 
-In Claude Code the coach also has a read-only `training-analyst` agent: its
-own behind-the-scenes step that crunches your activities, wellness trends and
-plan compliance before each weekly review.
+In Claude Code, `coach-core` also brings:
+- **Commands**: `/coach-setup`, `/coach-week`, `/coach-adjust`,
+  `/coach-status` and the unattended `/coach-sunday` (below).
+- **`training-analyst` agent**: the coach's own behind-the-scenes step that
+  crunches your activities, wellness trends and plan compliance before each
+  weekly review. It's read-only: it can't change files or your calendar.
+- **Two local MCP servers** (Python standard library, nothing to install):
+  `intervals-icu` (sync and calendar) and `coach-data` (read-only analysis
+  of your workspace).
 
 ### `coach-cycling`
 
@@ -63,7 +142,7 @@ plan compliance before each weekly review.
 |---|---|
 | `cycling-zones` | Power zones from FTP (Coggan, sweet spot 84–97%), HR zones from LTHR (Friel). |
 | `cycling-session` | Session library (endurance, tempo, sweet spot, threshold, VO2max, 30/15s, over-unders, low-cadence) with progression ladders. |
-| `outdoor-ride` | The outdoor version of each session, fitted to your local terrain. |
+| `outdoor-ride` | Rides each session outdoors: as written, or an alternative fitted to your local terrain with the same training stimulus. |
 
 ### `coach-running`
 
@@ -96,7 +175,7 @@ From a local clone: `/plugin marketplace add /path/to/claude-coach`.
 
 Each zip is self-contained (shared scripts are bundled in).
 
-## Setup (once)
+## Claude.ai: setup (once)
 
 Ask in plain language; the right skill loads on its own. Roughly 20–30 minutes.
 
@@ -115,7 +194,7 @@ Ask in plain language; the right skill loads on its own. Roughly 20–30 minutes
 
 Each step updates `athlete.yaml`; always save the latest version.
 
-## Weekly workflow
+## Claude.ai: every week
 
 **Every week (e.g. Sunday evening):**
 
@@ -136,11 +215,12 @@ Each step updates `athlete.yaml`; always save the latest version.
 
 **Any time:** "Where am I?" → `status-check`.
 
-## Claude Code: the coach with a memory
+## Claude Code and the desktop app: the coach with a memory
 
-In Claude Code (and the Claude desktop app with a folder connected), the coach
-keeps everything in a **workspace folder**, so you don't attach files or save
-profiles by hand:
+Start with `/coach-setup` (profile, season, terrain, thresholds; about 20–30
+minutes), connect intervals.icu (below), and optionally turn on the Sunday
+run. The coach keeps everything in a **workspace folder**, so you don't
+attach files or save profiles by hand:
 
 | Command | What it does |
 |---|---|
@@ -150,8 +230,8 @@ profiles by hand:
 | `/coach-status` | Where you are: season, block, countdowns, trends, flags. |
 | `/coach-sunday` | The weekly scheduled run (below): reviews the week and drafts next week, unattended. |
 
-Each week, drop an intervals.icu CSV export (or `.fit` files) in the
-workspace's `data/` folder before `/coach-week`. Activities are imported into
+Without the intervals.icu connection, drop an intervals.icu CSV export (or
+`.fit` files) in the workspace's `data/` folder before `/coach-week`. Activities are imported into
 a local store, so an export only needs to cover the days since last time, and
 the coach can look back over your whole history.
 
@@ -200,7 +280,7 @@ plugin settings rather than a shell variable.
   - Windows (OneDrive), in a terminal:
     `setx CLAUDE_COACH_HOME "%OneDrive%\claude-coach"`
 
-Plans, reviews and adjustments are separate dated files that are never
+Plans, drafts, reviews and adjustments are separate dated files that are never
 edited, activities are one file each (the fast search index lives in a local
 cache folder, not in the synced workspace), and the profile is only saved if it hasn't changed since it was read,
 so syncing between machines is safe. Conflicted copies made by sync tools are
@@ -216,6 +296,7 @@ claude-coach/
   workouts/2026-W49/  workout files
   data/               your data exports
   activities/         imported activities, one small file each
+  wellness/           daily HRV, resting HR and sleep, one file per month
   history/            previous profile versions
 ```
 

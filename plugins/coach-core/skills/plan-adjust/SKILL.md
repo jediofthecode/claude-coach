@@ -46,8 +46,16 @@ sessions in one day to catch up.
 session for Z2 or rest, and re-check tomorrow. Two bad days in a row: make
 the remaining week easier and flag it for `training-review`.
 
-**Weather / no outdoor option**: switch to the indoor version (or the reverse).
-If an outdoor-only effort can't be done, use the indoor version.
+**Indoor ↔ outdoor (weather, mood, group ride)**: the athlete picks on the
+day; it's the same training effect either way, so nothing else in the week
+changes and no new plan revision is needed. If the session rides outdoors
+as written, just give the outdoor targets (outdoor FTP). If it has an
+outdoor alternative, confirm its targets, log a one-line adjustment ("Sat:
+outdoor alternative"), and if the week is on the intervals.icu calendar
+swap that day's workout right away, without asking again (the athlete's
+request is the approval; how: `intervals-icu`, "Swap on the day"). A
+session with no alternative and no fitting terrain stays indoors (or, if
+they can't ride indoors, re-plan the day with the rules above).
 
 **Extra time**: extend Z2, not intensity. Don't add a hard session.
 
@@ -67,7 +75,8 @@ If an outdoor-only effort can't be done, use the indoor version.
    changed rows marked ✏️ and the reason in Coach notes.
 3. New workout files only for sessions that changed, sent after the table.
    If the week is on the intervals.icu calendar, offer to update it; on yes,
-   `push_week` the revised week (`intervals-icu`).
+   `push_week` the revised week (`intervals-icu`). An indoor ↔ outdoor swap
+   is the exception: update the calendar straight away.
 4. A one-line note for the next `training-review` (e.g. "ill Wed–Thu, 2 days
    off"), so missed load isn't read as poor recovery.
 5. The one-line disclaimer from `coaching-safety`.

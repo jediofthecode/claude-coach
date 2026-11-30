@@ -46,6 +46,10 @@ Run the weekly coaching loop. Workspace commands use
    disclaimer.
 8. Once they approve (after any changes, saved as a new plan revision), and
    the intervals.icu tools are available, `push_week` that week as in
-   `intervals-icu` without asking again, and say what was pushed.
+   `intervals-icu` without asking again (one event per session, an outdoor
+   alternative in its notes), and say what was pushed. Remind them once that
+   they choose indoor or outdoor on the day with the same training effect:
+   for a session with an alternative, "riding outside today" via
+   `/coach-adjust` swaps the calendar.
 
 Athlete's check-in: $ARGUMENTS

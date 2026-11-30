@@ -6,10 +6,17 @@ argument-hint: "[what happened, e.g. 'woke up sick' or 'only 45 minutes today']"
 Adjust the current week. Workspace commands use
 `python3 "${CLAUDE_PLUGIN_ROOT}/skills/coach-workspace/scripts/coach_workspace.py"`.
 
-1. `status` (stop on sync conflicts), then `latest plans` for the current
-   week's plan. If there's no plan for this week, say so and offer `/coach-week`.
+1. `status` (stop on sync conflicts), then the current week's plan: the
+   latest revision for `week` (today's ISO week) in `plans/`, not simply
+   the newest plan, which may already be next week's. If there's no plan
+   for this week, say so and offer `/coach-week`.
 2. Follow `plan-adjust` with what the athlete said below; ask only for
    what's missing. Illness, pain or symptoms: `coaching-safety` first.
+   **Indoor ↔ outdoor only** ("riding outside today"): confirm the targets
+   of what they'll ride; if the session has an outdoor alternative, save a
+   one-line adjustment note and swap the day on the intervals.icu calendar
+   without asking (`intervals-icu`, "Swap on the day"). Then stop: no plan
+   revision, no table.
 3. Save the adjustment note with `new-entry adjustments --date <today>`, and
    the full updated week as a new plan revision with
    `new-entry plans --week <current week>` (it becomes `.r2`, `.r3`, …).

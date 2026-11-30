@@ -1,0 +1,93 @@
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import stimulus as st  # noqa: E402
+
+SCRIPT = ROOT / "scripts" / "stimulus.py"
+
+
+def ride(reps, rep_s, rest_s, low=0.88, high=0.93, warm_s=900, cool_s=600, name="SS"):
+    return {"name": name, "sport": "cycling", "steps": [
+        {"type": "warmup", "duration_s": warm_s, "target": {"type": "power_pct", "from": 0.5, "to": 0.7}},
+        {"type": "repeat", "count": reps, "steps": [
+            {"type": "interval", "duration_s": rep_s, "target": {"type": "power_pct", "low": low, "high": high}},
+            {"type": "recovery", "duration_s": rest_s, "target": {"type": "power_pct", "value": 0.5}}]},
+        {"type": "cooldown", "duration_s": cool_s, "target": {"type": "power_pct", "from": 0.6, "to": 0.45}}]}
+
+
+INDOOR = ride(3, 720, 300)                       # 3x12' sweet spot
+OUTDOOR = ride(4, 510, 420, warm_s=1500)         # 4x8'30 on a climb, descents as recovery, ride to the climb
+
+
+class StimulusTest(unittest.TestCase):
+    def test_climb_reshaped_sweet_spot_is_the_same_stimulus(self):
+        r = st.compare(INDOOR, OUTDOOR)
+        self.assertTrue(r["same_stimulus"], r["issues"])
+        self.assertEqual(r["reference"]["bands_min"]["tempo_to_threshold"], 36.0)
+        self.assertEqual(r["alternative"]["bands_min"]["tempo_to_threshold"], 34.0)
+        self.assertGreater(r["alternative"]["minutes"], r["reference"]["minutes"])  # longer ride is fine
+        self.assertIn("extra endurance", r["notes"][0])
+
+    def test_too_little_time_in_zone(self):
+        r = st.compare(INDOOR, ride(2, 600, 300))
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(any(i.startswith("tempo to threshold: 20.0 min vs 36.0 min") for i in r["issues"]))
+
+    def test_different_intensity_is_not_the_same_session(self):
+        r = st.compare(INDOOR, ride(3, 720, 300, low=0.98, high=1.02))
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(any(i.startswith("work intensity") for i in r["issues"]))
+
+    def test_vo2_cannot_be_swapped_for_threshold(self):
+        vo2 = ride(5, 180, 180, low=1.1, high=1.2)
+        r = st.compare(vo2, ride(2, 450, 300, low=0.95, high=1.0))
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(any(i.startswith("above threshold") for i in r["issues"]))
+
+    def test_more_is_not_the_same_either(self):
+        self.assertFalse(st.compare(INDOOR, ride(4, 720, 300))["same_stimulus"])
+
+    def test_endurance_ride_compares_on_load(self):
+        z2 = {"name": "Z2", "sport": "cycling", "steps": [
+            {"type": "steady", "duration_s": 7200, "target": {"type": "power_pct", "low": 0.65, "high": 0.72}}]}
+        self.assertTrue(st.compare(z2, z2)["same_stimulus"])
+        short = {**z2, "steps": [{**z2["steps"][0], "duration_s": 5400}]}
+        r = st.compare(z2, short)
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(r["issues"][0].startswith("load"))
+        long = {**z2, "steps": [{**z2["steps"][0], "duration_s": 10800}]}
+        r = st.compare(z2, long)
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(r["issues"][0].startswith("load"))
+
+    def test_running_and_hr_targets_are_refused(self):
+        run = {"name": "R", "sport": "running", "steps": [
+            {"type": "steady", "duration_s": 600, "target": {"type": "pace", "low_s_per_km": 300, "high_s_per_km": 290}}]}
+        with self.assertRaises(st.StimulusError):
+            st.profile(run)
+        hr = {"name": "H", "sport": "cycling", "steps": [
+            {"type": "steady", "duration_s": 600, "target": {"type": "hr", "low_bpm": 120, "high_bpm": 140}}]}
+        with self.assertRaises(st.StimulusError):
+            st.profile(hr)
+
+    def test_cli(self):
+        d = pathlib.Path(tempfile.mkdtemp())
+        (d / "in.json").write_text(json.dumps(INDOOR))
+        (d / "out.json").write_text(json.dumps(OUTDOOR))
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), str(d / "in.json"), str(d / "out.json")],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("same stimulus"))
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), str(d / "in.json"), str(d / "nope.json")],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

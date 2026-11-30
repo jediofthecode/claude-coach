@@ -28,7 +28,7 @@ import icu_client as icu  # noqa: E402
 import wellness_store as wst  # noqa: E402
 from mcp_stdio import PROTOCOLS, StdioServer, ToolError  # noqa: E402,F401
 
-SERVER = {"name": "claude-coach-intervals", "version": "0.6.1"}
+SERVER = {"name": "claude-coach-intervals", "version": "0.7.0"}
 INSTRUCTIONS = ("intervals.icu for the claude-coach plugin. Follow the intervals-icu skill: sync "
                 "activities into the coach workspace before reviews, compare athlete_settings with "
                 "athlete.yaml, and push a week's workouts only after the athlete approved that week.")
@@ -72,10 +72,11 @@ TOOLS = [
          "required": ["oldest", "newest"], "additionalProperties": False},
      "annotations": {"title": "Calendar", "readOnlyHint": True, "openWorldHint": True}},
     {"name": "push_week",
-     "description": "Put an approved week's planned workouts on the intervals.icu calendar from exported "
-                    "workout files (.zwo/.fit/.erg/.mrc in the workspace's workouts/ folder). Re-pushing "
-                    "the week updates it; with replace (default) coach workouts dropped from the week are "
-                    "removed. Never touches events the coach didn't create.",
+     "description": "Put an approved week's workouts on the intervals.icu calendar from exported files "
+                    "(.zwo/.fit/.erg/.mrc in workouts/). One event per session, the other version "
+                    "(indoor/outdoor) in its notes. Re-pushing updates; replace (default) removes "
+                    "coach workouts dropped from the week. Swap a day: push the other version with "
+                    "replaces, replace=false. Never touches events the coach didn't create.",
      "inputSchema": {"type": "object", "properties": {
          "week": WEEK,
          "replace": {"type": "boolean", "default": True},
@@ -86,6 +87,11 @@ TOOLS = [
              "type": {"type": "string", "description": "intervals.icu type: Ride, VirtualRide, Run, ..."},
              "indoor": {"type": "boolean"},
              "description": {"type": "string", "description": "coach notes shown with the workout"},
+             "other_version": {"type": "string", "description": "the day's other version in one or two "
+                               "lines (outdoor version of an indoor ride, or the indoor one of an outdoor "
+                               "ride), shown under the coach notes so the athlete can choose on the day"},
+             "replaces": {"type": "string", "description": "file name of the coach workout this one swaps "
+                          "out in the same week (indoor <-> outdoor swap); that workout is removed"},
              "minutes": {"type": "number"},
              "load": {"type": "number", "description": "planned load"}},
              "required": ["date", "file"], "additionalProperties": False}}},
@@ -210,6 +216,7 @@ class Server(StdioServer):
         existing, _ = icu.coach_events_only(self.client.events(str(first), str(last), "WORKOUT") or [])
         by_ext = {e["external_id"]: e for e in existing}
         notes = {e["external_id"]: e.pop("_notes", None) for e in events}
+        swaps = {e.pop("_replaces") for e in events if "_replaces" in e}
         updated = [self.client.update_event(by_ext[e["external_id"]]["id"], e)
                    for e in events if e["external_id"] in by_ext]
         new = [e for e in events if e["external_id"] not in by_ext]
@@ -222,12 +229,14 @@ class Server(StdioServer):
                     note, e.get("description"))}) or e
             saved.append(e)
         removed = []
-        if args.get("replace", True):
-            keep = set(notes)
-            for e in existing:
-                if e["external_id"].startswith(icu.week_prefix(week)) and e["external_id"] not in keep:
-                    self.client.delete_event(e["id"])
-                    removed.append(icu.event_summary(e))
+        keep = set(notes)
+        replace = args.get("replace", True)
+        for e in existing:
+            if e["external_id"] in keep or not e["external_id"].startswith(icu.week_prefix(week)):
+                continue
+            if replace or e["external_id"] in swaps:
+                self.client.delete_event(e["id"])
+                removed.append(icu.event_summary(e))
         return {"week": week, "created": [icu.event_summary(e) for e in created],
                 "updated": [icu.event_summary(e) for e in updated], "removed": removed}
 

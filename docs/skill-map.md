@@ -2,7 +2,7 @@
 
 Approach: periodised season as the frame, planned **week by week** from the
 previous week's data and the athlete's availability (JOIN-style), with every
-session offered in an indoor and an outdoor version.
+session rideable indoors or outdoors with the same training effect.
 
 Core skills are sport-agnostic; sport modules (`coach-<sport>`) supply zones,
 session design, terrain and output formats.
@@ -39,7 +39,7 @@ any time
 | cycling-zones | cycling | power/HR/RPE zones | v1 + script + tests |
 | cycling-session | cycling | session library + progressions by phase and need | v1 written |
 | local-scouting | core | athlete-defined terrain (both sports) + rep fitting + climb-time estimate | v1 + scripts + tests |
-| outdoor-ride | cycling | outdoor version reshaped to terrain | v1 written |
+| outdoor-ride | cycling | rides it outdoors as written, or an alternative fitted to terrain with the same stimulus | v1 written |
 | running-zones | running | Friel pace/HR zones, min/km or min/mile | v1 + script + tests |
 | running-session | running | standard library, road/trail/mix, terrain-fitted | v1 written |
 
@@ -65,7 +65,7 @@ any time
 - 2026-11-30 — Blocks default to 3 load + 1 recovery week, adapted from athlete data.
 - 2026-11-30 — Principle: start from industry defaults, build an `adaptation` profile from data over time. Precedence: athlete override > data > default. Data changes need ≥2 blocks of evidence and move one step at a time.
 - 2026-11-30 — Weekly check-in = next week's availability + how they feel (1–5 + notes) + anything coming up.
-- 2026-11-30 — Cycling sessions always come as indoor + outdoor versions; running gets a single outdoor workout.
+- 2026-11-30 — Cycling sessions always come as indoor + outdoor versions; running gets a single outdoor workout. (Refined below: an outdoor alternative only when needed, same stimulus.)
 - 2026-11-30 — Default weekly table for everyone: Day | Indoor (+ file) | Outdoor | Coach notes.
 - 2026-11-30 — Goal: a coach that adapts to life. Mid-week changes go through `plan-adjust`; it never makes up lost load and leaves a note for training-review.
 - 2026-11-30 — Indoor Z2 style (intervals vs steady) is asked once and stored; every Z2 session also offers an open-ride option (e.g. Zwift free ride).
@@ -90,6 +90,7 @@ any time
 - 2026-11-30 — intervals.icu MCP server built (`intervals-icu` skill, coach-core 0.4.0): tools athlete_settings, sync_activities, wellness, calendar, push_week, remove_coach_workouts. Coach events carry external_id `claude-coach:<week>:<file>` and tag `claude-coach` (live check: intervals.icu replaces client uids, and its upsert only matches OAuth apps), so the server upserts by external_id itself and refuses to change events without that prefix. API key in a sensitive plugin userConfig (OS credential store), shell variable as fallback. Strava-sourced activities aren't available over the API; sync reports them and points to direct device connections or the CSV export. Pushed files must be workout files (extension + content check) inside the workspace's `workouts/`. API records land on the same store records as the CSV import (same ID); extra fields from different exports merge instead of flipping. Wellness is returned, not stored, until the analysis subagent needs history.
 - 2026-11-30 — Analysis subagent: `training-analyst` (plugin agent, Sonnet) is the coach's internal analysis step; its brief goes to the coach, who speaks to the athlete. Claude Code can't limit an agent's Bash to certain commands, so the agent has no Bash: it reads through a read-only `coach-data` MCP server (compliance, wellness trends, training summary, activities, workspace overview) and Read/Grep/Glob. Wellness is now stored in the workspace (`wellness/`, `sync_wellness`) for a 60-day baseline. HRV/RHR method: 7-day mean vs 60-day baseline, normal range ±0.5 SD (Plews et al.), runs of 3+ days flagged, never a diagnosis.
 - 2026-11-30 — Weekly scheduled run (agent layer step 4, coach-core 0.6.0): `/coach-sunday`, an unattended command run by a local scheduled task in the Claude desktop app, Sunday 19:00 (cron `0 19 * * 0`; not a cloud routine, it needs the local workspace and key). It syncs activities and wellness, reviews the week with `training-analyst`, drafts next week from the profile's default availability and notifies the athlete; it asks nothing, never writes the profile (proposed changes go in the review), exports no workout files and never touches the intervals.icu calendar. Drafts are a separate workspace kind (`drafts/<week>.md`), so compliance, reviews and the calendar only ever see agreed plans; `/coach-week` starts from the draft and saves the agreed plan in `plans/`. Missed run (computer off, app closed): the app runs it at next launch; `coach_workspace.py weekly-run` works out the weeks (review = week ending on the latest Sunday, draft = the week after) and skips what's done (review saved; next week already planned or drafted); a late draft covers only the remaining days. The task is created only on the athlete's yes (`/coach-setup` offers it).
+- 2026-11-30 — Indoor/outdoor (supersedes "cycling sessions always come as indoor + outdoor versions"): every ride can be done indoors or outdoors, the athlete choosing on the day (usually weather), with the same training effect. An outdoor alternative is written only when a session is hard to ride outside (long continuous tempo/sweet-spot/threshold blocks that traffic or terrain would break up); otherwise the same workout is ridden outdoors with outdoor targets. Alternatives must pass `workout-export/scripts/stimulus.py` against the indoor version: minutes in each work band (76–105%, >105% FTP) within 10% (or 1 min), work intensity within 3% FTP, load no more than 10% lower (endurance rides: within 10% either way; extra endurance riding around intervals is a note). Calendar: one event per session (two would double planned load), the indoor workout with the alternative in its notes (`other_version`); on the athlete's word ("riding outside today") the coach swaps that day's event (`push_week` with `replaces`, `replace: false`) without asking again, logs a one-line adjustment, no plan revision. Plans carry the alternative under `outdoor` in the Sessions block; the analyst compares against the version ridden. `/coach-adjust` now reads the current week's plan, not simply the newest one.
 - Principle (2026-11-30): Claude is the coach and the user is the athlete; the plugin is not a tool for human coaches.
 - Next agent parts (`.fit` import, intervals.icu server and analysis subagent done): intervals.icu MCP server (another import source + calendar write after confirmation), read-only analysis subagent once there's history, weekly scheduled run (done).
 

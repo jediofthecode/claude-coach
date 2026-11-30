@@ -18,13 +18,18 @@ Changes: <what the review or check-in changed>
 [
   {"date": "2026-12-01", "sport": "cycling", "family": "sweet_spot", "step": 4,
    "priority": "key", "minutes": 90, "main_set": "3x15 @ 88-93% FTP",
-   "files": ["W49_Tue_SS_3x15.zwo"]}
+   "files": ["W49_Tue_SS_3x15.zwo"],
+   "outdoor": {"minutes": 100, "main_set": "4x11 @ 88-93% FTP on the long climb",
+               "files": ["W49_Tue_SS_3x15_outdoor.fit"]}}
 ]
 ```
 ```
 
 The `Sessions` block is what `training-review` compares against next week:
-keep it accurate.
+keep it accurate. A cycling session with an outdoor alternative (sessions
+hard to ride outside) carries it under `outdoor`; sessions that ride
+outdoors as written have none. A swap on the day doesn't change the plan,
+it's logged as an adjustment.
 
 ## drafts/<week>.md
 

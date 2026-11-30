@@ -1,14 +1,35 @@
 ---
 name: outdoor-ride
-description: Write the outdoor version of a cycling session, reshaped to fit the athlete's local terrain (climbs, flats) while keeping its time in zone. Use for every outdoor cycling session produced by weekly-plan or plan-adjust.
+description: Decide whether a cycling session rides outdoors as written and, if not, write an outdoor alternative fitted to local terrain with the same training stimulus. Use for cycling sessions from weekly-plan or plan-adjust.
 ---
 
 # outdoor-ride
 
-Takes a session from `cycling-session` and turns it into something the
-athlete can actually ride from home, using the `terrain` section of
-`athlete.yaml` (`local-scouting`). Terrain is always taken into account; if
-there's no terrain profile, say so once and suggest `local-scouting`.
+Takes a session from `cycling-session` and makes sure the athlete can ride
+it from home with the same training effect as indoors, using the `terrain`
+section of `athlete.yaml` (`local-scouting`). If there's no terrain profile,
+say so once and suggest `local-scouting`.
+
+## 0. Does it need an alternative?
+
+Not every session does; an alternative is there for sessions that are hard
+to ride outdoors, not as a rule.
+- **Rides outdoors as written** (no alternative, Outdoor column "same
+  workout" with outdoor targets): endurance and recovery rides (section 1),
+  short reps (VO2max, 30/15s, sprints, openers) on a safe flat or climb, and
+  any interval set that `fit_reps.py` leaves unchanged on a reachable
+  segment.
+- **Needs an alternative**: long continuous efforts (tempo, sweet spot,
+  threshold blocks of ~15' and more) that the athlete's roads can't hold
+  without traffic, junctions or descents breaking them up, i.e. the set is
+  reshaped by `fit_reps.py` (section 2).
+- **Indoor only**: `not_feasible` on every reachable segment.
+
+An alternative must give **the same training stimulus** as the indoor
+version: check it with `workout-export`'s `scripts/stimulus.py <indoor.json>
+<outdoor.json>` (time in each work band within 10%, intensity within 3% FTP,
+no less load). If it fails, rework the reps; if it still fails, recommend
+indoor for that day. Never offer an alternative that does less, or more.
 
 ## 1. Steady rides (endurance, recovery)
 
@@ -45,6 +66,7 @@ python3 scripts/fit_reps.py \
 - Where: segment name and how many repeats, plus warm-up/cool-down riding.
 - Targets: interval average power (from `cycling-zones`), cadence if it
   matters (low-cadence strength), recovery on the descent.
-- What changed vs indoor and why (e.g. "4×8'30 instead of 3×12' to fit the
-  climb; 34' vs 36' in zone").
+- What changed vs indoor and why, and that the stimulus is the same (e.g.
+  "4×8'30 instead of 3×12' to fit the climb; 34' vs 36' in zone, same
+  sweet-spot effect").
 - Safety: no intervals on descents, in traffic or through junctions.
