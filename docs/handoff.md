@@ -1,7 +1,78 @@
-# Handoff — where claude-coach stands (2026-11-30)
+# Handoff — where claude-coach stands (2026-12-01)
 
 Read this first in a new session, then `docs/skill-map.md` (all design
-decisions, dated) and `CLAUDE.md` (authoring rules).
+decisions, dated) and `CLAUDE.md` (authoring rules). **Upcoming changes, in
+order, are under "Roadmap" below**: pick the top one unless Patrick says
+otherwise, and update this file when you finish or learn something.
+
+## Roadmap — upcoming changes (in order)
+
+Context: on 2026-12-01 we reviewed what makes the plugin hard to set up and
+use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
+`/coach-doctor`, short README, week page (see "Done 2026-12-01" below).
+
+1. **Fewer install steps.** Today: marketplace add + `coach-core` + sport
+   plugin(s), then the API key in a separate step with a restart.
+   - Let `/coach-setup` (via `/coach`) offer to install the sport plugin
+     the athlete needs from the intake answer (`claude plugin install
+     coach-cycling@claude-coach`, run in the terminal on their yes, then
+     restart), or ship one bundle plugin. Decide with Patrick first.
+   - Guided key setup inside setup: when `athlete_settings` says the key is
+     missing, walk through intervals.icu → Developer Settings → `claude
+     plugin configure coach-core` → restart, then re-check (`/coach-doctor`).
+   - Sunday task: `/coach-setup` already offers it; make it also do the
+     first **Run now** and say which tool permissions to always allow.
+2. **Claude.ai with less copy-paste.** Today 15 skill zips uploaded one at
+   a time and a profile the athlete must remember to save.
+   - `build.py zip` to also make 2–3 bundles (core + cycling, core +
+     running, everything) if Claude.ai accepts multi-skill zips; check the
+     current Claude.ai skills upload rules before building.
+   - A "Coach" Project template: instructions + example `athlete.yaml`.
+   - Every skill that changes the profile ends with one clear line: "⬇ Save
+     this athlete.yaml; it replaces your old one."
+   - Update `docs/claude-ai.md`.
+3. **Season page** (follow-up to the week page): one self-contained HTML
+   page from `status-check`: phases timeline with events and today, weekly
+   load/hours chart from the activity store, countdowns, targets and flags.
+   Same rules as `weekly-plan/scripts/week_page.py` (stdlib, no external
+   resources, light/dark, phone-first, never published unless asked);
+   saved as `pages/season.html`; `/coach-status` and `/coach` render it.
+4. **Small fixes found while testing** (each small, can go with any of the
+   above):
+   - `coach-data` `workspace_overview` lists a CSV in `data/` as "not
+     imported yet" although its activities are stored; `coach_doctor.py`
+     says the opposite. Make them agree (check by content, not mtime).
+   - Intake: when the intervals.icu FTP is higher than the latest tested or
+     working FTP (Patrick's rides carried 308 W vs 288/295), flag it instead
+     of only asking when it was set.
+   - `training_habits.py` finds Zwift only by activity name, and treats any
+     HR as `hr_strap`; both are hints the athlete confirms, but Zwift could
+     also be read from the activity's device/source field when the API
+     gives one.
+
+## Done 2026-12-01
+
+- **Fast-start setup** (`athlete-intake` step 3, `/coach-setup`): reads
+  `athlete_settings`, 8 weeks of activities (`athlete-intake/scripts/
+  training_habits.py`: hours from load weeks, day caps from the upper
+  quartile rounded to 15', indoor-only days, split, equipment hints) and
+  RACE_A/B/C calendar entries; the athlete confirms in one reply; setup ends
+  with the first week; terrain, tests and the Sunday run become follow-ups.
+  Checked on Patrick's history: days, rest day and 4 of 5 day caps match
+  his profile; hours 10.5 vs his 12 (history ≠ intent, the confirm step
+  catches it); thresholds match intervals.icu (FTP 295, LTHR 169, max 186).
+- **`/coach`** (single entry point; routes to setup / week / adjust /
+  status / doctor, or shows today's session) and **`/coach-doctor`**
+  (`coach-workspace/scripts/coach_doctor.py` + live checks of both MCP
+  servers and the Sunday task). Patrick tested both after updating: working.
+- **README** cut to a quickstart; details in `docs/how-it-works.md`,
+  `docs/claude-code.md`, `docs/claude-ai.md`, `docs/development.md`.
+- **Week page**: `weekly-plan/scripts/week_page.py` → `pages/<week>.html`
+  in the workspace; rendered by `/coach-week`, `/coach-adjust`,
+  `/coach-sunday` (as a draft), `/coach` and `/coach-status`. Checked on
+  Patrick's W49 in light/dark, phone/desktop.
+- intervals.icu missing-key error now explains that the desktop app and
+  scheduled tasks don't read `~/.zshrc`.
 
 ## What exists
 
@@ -10,12 +81,14 @@ decisions, dated) and `CLAUDE.md` (authoring rules).
   export, safety, workspace, intervals-icu), `coach-cycling` (zones, session
   library, terrain-fitted outdoor rides), `coach-running` (Friel zones,
   road/trail library). Deterministic work is in tested scripts.
-- **Commands (Claude Code)** — `/coach-setup`, `/coach-week`,
-  `/coach-adjust`, `/coach-status`, and the unattended `/coach-sunday`
-  (weekly scheduled run) in `plugins/coach-core/commands/`.
+- **Commands (Claude Code)** — `/coach` (entry point), `/coach-setup`,
+  `/coach-week`, `/coach-adjust`, `/coach-status`, `/coach-doctor`, and the
+  unattended `/coach-sunday` (weekly scheduled run) in
+  `plugins/coach-core/commands/`.
 - **Coach workspace** — `coach-workspace/scripts/coach_workspace.py`;
   layout: profile, `plans/`, `reviews/`, `adjustments/`, `drafts/`, `workouts/`,
-  `data/`, `activities/`, `wellness/`, `history/`.
+  `data/`, `activities/`, `wellness/`, `history/`, `pages/` (week pages,
+  derived, safe to delete).
 - **Activity store** — `activity_store.py`: one JSON per activity, SQLite
   index in a non-synced cache. Imports intervals.icu CSV, `.fit` files
   (`fit_activity.py`; original kept beside the record; cycling load from
@@ -43,10 +116,11 @@ decisions, dated) and `CLAUDE.md` (authoring rules).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.7.4, coach-cycling 0.3.4, coach-running 0.1.3.
+- **Versions** — coach-core 0.10.0 (installed on Patrick's machine),
+  coach-cycling 0.3.4, coach-running 0.1.3.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:
-  `python3 build.py check`, all tests (README → Development), and
+  `python3 build.py check`, all tests (`docs/development.md`), and
   `claude plugin validate plugins/coach-core`.
 
 ## Weekly scheduled run (built 2026-11-30, not yet scheduled)
@@ -59,9 +133,10 @@ to confirm". Never pushes to or changes the intervals.icu calendar.
 `/coach-week` reuses the saved review and starts from the draft;
 `/coach-status` mentions a waiting draft. Decided with Patrick: Sunday
 19:00, drafts as a separate kind, a missed run catches up at next app
-launch and skips what's done. Setup guide: README → "Weekly scheduled run";
-`/coach-setup` step 8 offers to create the task (only on the athlete's yes).
-Patrick chose not to create the task yet: do it once the plugin is installed.
+launch and skips what's done. Setup guide: `docs/claude-code.md` → "Weekly
+scheduled run"; `/coach-setup` step 6 offers to create the task (only on
+the athlete's yes). Not created yet on Patrick's machine (no scheduled tasks
+as of 2026-12-01).
 
 ## Indoor or outdoor on the day (2026-11-30)
 
@@ -83,14 +158,20 @@ seconds). Still to check live: the swap itself (`replaces`), and back.
 
 ## Next step
 
-Install the plugin from the marketplace and work through "Still to verify",
-then create the weekly scheduled task.
+Roadmap item 1. Alongside, when convenient: create Patrick's Sunday task
+and work through "Still to verify".
 
 ## Still to verify (needs an installed plugin or real devices)
 
-- The plugin installed from the marketplace: Claude Code asking for the
-  intervals.icu key (`userConfig`) and passing `${user_config...}`; commands
-  using `${CLAUDE_PLUGIN_ROOT}`; both MCP servers starting; the
+- Done 2026-12-01: plugin installed and updated from the marketplace
+  (`claude plugin marketplace update claude-coach`, then `claude plugin
+  update coach-core@claude-coach`, restart); commands and both MCP servers
+  work.
+- With real data, not yet: the calendar race lookup (Patrick has no races
+  on his intervals.icu calendar); the `/coach-setup` first-week path
+  (`training-review` with no earlier plan); a draft week page from a real
+  `/coach-sunday` run.
+- Still open from install: the
   `training-analyst` agent seeing its tools as
   `mcp__plugin_coach-core_<server>__<tool>` and Claude Code honouring its
   allow/deny lists (ask it to write a file and confirm it can't).
@@ -114,8 +195,9 @@ then create the weekly scheduled task.
   `skipped_from_strava`). Such athletes stay on CSV/.fit until they connect
   devices to intervals.icu directly. A forum notice (Oct 2026, unverified)
   said Garmin data access to intervals.icu may be restricted.
-- Patrick should move his intervals.icu key from `~/.zshrc` to
-  `/plugin configure coach-core` once the plugin is installed.
+- Patrick's intervals.icu key was only in `~/.zshrc` (the desktop app got
+  an empty key). Fix: `claude plugin configure coach-core` in a terminal,
+  restart, then remove the export; `/coach-doctor` confirms.
 - Plugin icons (`.claude-plugin/icon.png`, 1024 px, one style): coach-core
   training blocks (three load weeks, a recovery week, the next block
   higher), coach-cycling a bike, coach-running a track. The listing takes
@@ -154,12 +236,16 @@ then create the weekly scheduled task.
 
 - Repo: `git@github.com:jediofthecode/claude-coach.git`, branch `main`.
   Commits use Patrick Johnson <patrick@jedioftheco.de> (set in the repo's
-  local git config only). Patrick pushes from his own terminal.
+  local git config only). Commit and push straight to `main`, no pull
+  requests for now (Patrick, 2026-12-01). To ship to Patrick's own install:
+  `claude plugin marketplace update claude-coach` and `claude plugin update
+  coach-core@claude-coach`, then he restarts the app.
 - In sessions where deleting files in this folder is blocked, git leaves
   `.lock` files after commits; rename them under `.git/` (`stale-*`), never
   delete or touch `.git/refs`. `_to_delete/` holds leftovers for Patrick to
   remove.
-- Live intervals.icu checks: the agent's shell doesn't load `~/.zshrc`; run
-  the server through `zsh -ic '...'` so it inherits the key, never print
+- Live intervals.icu checks: in sessions whose shell doesn't load
+  `~/.zshrc`, run the server through `zsh -ic '...'` so it inherits the key
+  (once the key is only in the plugin settings, use the MCP tools instead), never print
   it, and use a throwaway workspace (`CLAUDE_COACH_HOME` in the scratchpad).
   Clean up any test calendar events afterwards.

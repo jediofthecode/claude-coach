@@ -1,5 +1,7 @@
 # Authoring guide for this repo
 
+Start each session with `docs/handoff.md`: where things stand and the ordered roadmap of upcoming changes. Update it when you finish a roadmap item or learn something the next session needs.
+
 - Every skill lives at `plugins/<plugin>/skills/<name>/SKILL.md` with `name` and `description` frontmatter; `name` matches the folder.
 - Descriptions say *when* to use the skill; keep them under ~200 characters.
 - Core skills never hard-code a sport. Sport detail belongs in `coach-<sport>`.
