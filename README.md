@@ -187,20 +187,27 @@ Each zip is self-contained (shared scripts are bundled in).
 
 ## Claude.ai: setup (once)
 
-Ask in plain language; the right skill loads on its own. Roughly 20–30 minutes.
+Ask in plain language; the right skill loads on its own. About 5–10
+minutes, then your first week.
 
-1. **Profile** — "Set me up for coaching."
-   `athlete-intake` shows the disclaimer, asks about doctor clearance, then
-   your sports, goal, availability, current numbers and equipment, a few
-   questions at a time. You get `athlete.yaml`: **keep this file** and attach
-   it to future coaching chats.
+1. **Profile** — attach an intervals.icu activities CSV export (8+ weeks) if
+   you have one, and say "Set me up for coaching."
+   `athlete-intake` shows the disclaimer and asks about doctor clearance,
+   then reads your usual training days, hours, equipment and the cycling /
+   running split from the export and asks you to confirm them, so it only
+   asks what the data can't tell (goal, experience, thresholds). No export?
+   It asks a few questions at a time instead. You get `athlete.yaml`: **keep
+   this file** and attach it to future coaching chats.
 2. **Season** — "Plan my season: Gran Fondo X on 13 June is my A race…"
-   `season-goals` builds the phases and flags clashes.
-3. **Terrain** — "Here are the climbs near me…"
-   `local-scouting` records them (names and durations only — never your
-   address or GPS coordinates).
-4. **Thresholds** — if FTP, threshold pace or LTHR are missing or old,
-   "Which test should I do?" → `fitness-assessment`.
+   `season-goals` builds the phases and flags clashes. Then ask for your
+   first week (below).
+
+Later, when you like:
+- **Terrain** — "Here are the climbs near me…"
+  `local-scouting` records them (names and durations only — never your
+  address or GPS coordinates), so outdoor sessions fit your roads.
+- **Thresholds** — if FTP, threshold pace or LTHR are missing or old,
+  "Which test should I do?" → `fitness-assessment`.
 
 Each step updates `athlete.yaml`; always save the latest version.
 
@@ -227,14 +234,16 @@ Each step updates `athlete.yaml`; always save the latest version.
 
 ## Claude Code and the desktop app: the coach with a memory
 
-Start with `/coach-setup` (profile, season, terrain, thresholds; about 20–30
-minutes), connect intervals.icu (below), and optionally turn on the Sunday
-run. The coach keeps everything in a **workspace folder**, so you don't
+Connect intervals.icu (below), then run `/coach-setup`: it reads your
+thresholds, usual training days and hours, and the races on your calendar,
+asks you to confirm them and fills in only what's missing, then plans your
+first week, usually within 10 minutes. Terrain, fitness tests and the Sunday
+run are offered as follow-ups. The coach keeps everything in a **workspace folder**, so you don't
 attach files or save profiles by hand:
 
 | Command | What it does |
 |---|---|
-| `/coach-setup` | Creates the workspace, then profile, season, terrain and thresholds. |
+| `/coach-setup` | Creates the workspace, reads your data, confirms your profile and season, plans your first week. |
 | `/coach-week Tue/Wed 1h30, Fri 3h, feeling 3/5` | Reviews last week against its plan, plans next week, saves both, writes workout files. |
 | `/coach-adjust woke up sick` | Re-plans the rest of the week and logs why. |
 | `/coach-status` | Where you are: season, block, countdowns, trends, flags. |

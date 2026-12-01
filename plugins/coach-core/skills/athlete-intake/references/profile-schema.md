@@ -9,7 +9,7 @@ schema_version: 1
 updated_on: 2026-11-30              # date this profile was last edited
 
 source:
-  type: file                        # file | intervals.icu (intervals.icu: planned)
+  type: file                        # file (the profile is always a file)
   intervals_icu_athlete_id:         # (opt) e.g. i12345, for future sync
 
 athlete:
@@ -160,10 +160,10 @@ the same way:
   `sports.cycling.metrics.indoor_ftp_w`, else the outdoor FTP above.
 - No indoor FTP set means one FTP for everything: don't invent a split.
 
-## Field notes for intervals.icu sync (future)
+## intervals.icu values
 
-These fields are meant to map onto an intervals.icu athlete's per-sport
-settings (FTP, indoor FTP if the platform has one, threshold HR, max HR,
-threshold pace) and weight. Confirm the
-exact API field names against the intervals.icu API docs before building
-the sync; nothing here has been checked against it yet.
+The profile is never synced from intervals.icu. `athlete_settings`
+(`intervals-icu`) maps the platform's per-sport settings onto these fields
+(`ftp_w`, `indoor_ftp_w`, `threshold_hr` from LTHR, `max_hr`,
+`threshold_pace_min_km`); intake offers them as suggestions and each weekly
+review compares them. The athlete confirms any value before it is written.

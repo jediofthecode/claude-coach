@@ -161,7 +161,7 @@ class ClientTest(unittest.TestCase):
             icu.Client("k", opener=http).get_athlete()
 
     def test_missing_key(self):
-        with self.assertRaisesRegex(icu.IcuError, "/plugin configure"):
+        with self.assertRaisesRegex(icu.IcuError, "/plugin configure(.|\n)*shell profile"):
             icu.Client.from_env({})
         self.assertEqual(icu.Client.from_env({"INTERVALS_ICU_API_KEY": "k"}).athlete, "0")
 

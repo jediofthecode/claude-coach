@@ -25,5 +25,8 @@
     "plugins/coach-core/skills/coach-workspace/scripts/fit_activity.py",
     "plugins/coach-core/skills/coach-workspace/scripts/wellness_store.py",
     "plugins/coach-core/skills/intervals-icu/scripts/mcp_stdio.py"
+  ],
+  "plugins/coach-core/skills/athlete-intake": [
+    "plugins/coach-core/skills/training-review/scripts/intervals_csv.py"
   ]
 }

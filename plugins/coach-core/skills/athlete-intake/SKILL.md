@@ -23,8 +23,8 @@ If one exists: summarise it in a few lines, flag stale fields (metrics tested
 more than 8 weeks ago, goal date in the past), and ask only what changed. Then
 go to step 4.
 
-If `source.type` is `intervals.icu`, say that syncing from intervals.icu is
-not supported yet and work from the fields in the file.
+The profile is always the file; intervals.icu values are suggestions read in
+step 3, never synced into it unasked.
 
 ## 2. Disclaimer and medical clearance
 
@@ -44,12 +44,67 @@ Ask one question before anything else:
 Do not ask about conditions, medications or injuries in detail. Clearance is
 the only health gate.
 
-## 3. Interview in short rounds
+## 3. Fast start: read before you ask
+
+Most of the profile is already in the athlete's data. Read it first, then
+ask the athlete to confirm, so setup takes a few minutes and the first week
+can be planned today. Use whichever source is available:
+
+- **intervals.icu tools** (Claude Code plugin, `intervals-icu`):
+  `athlete_settings` for thresholds; `sync_activities` for the last 8 weeks
+  (needs the workspace: `coach-workspace` `init` first); `calendar` from
+  today to 12 months ahead, keeping entries whose category is `RACE_A`,
+  `RACE_B` or `RACE_C` as candidate events with that priority.
+- **Coach workspace with activities** (imported earlier, or an export in
+  `data/` imported as in `coach-workspace`).
+- **An attached intervals.icu CSV export** (Claude.ai): ask for one if the
+  athlete has intervals.icu and none is attached; "no" is fine.
+
+From activities, run `scripts/training_habits.py` (8 complete weeks):
+
+```
+python3 "<coach-workspace skill>/scripts/activity_store.py" list --since <8 weeks ago> --format json \
+  | python3 scripts/training_habits.py --json -
+python3 scripts/training_habits.py --csv activities.csv
+```
+
+It suggests hours per week, regular training days with their longest
+session, indoor-only days, the cycling/running split and equipment hints
+(power meter, trainer, HR, Zwift).
+
+Show what you found in **one short block** and ask the athlete to confirm or
+correct it in a single reply, e.g.:
+
+> From your last 8 weeks and intervals.icu: cycling, about 6 h/week on Tue
+> (1h, indoors), Thu (1h) and Sat (up to 3h30). FTP 265 W, threshold HR
+> 168, max HR 186. Power meter, smart trainer, Zwift. On your calendar:
+> Gran Fondo X on 13 June (A). Is that right, and is that the time you have
+> going forward?
+
+Rules:
+- Everything read is a suggestion; write only what the athlete confirmed.
+  History shows what they did, not what they have: ask whether the
+  availability still holds.
+- Confidence `low` (under 4 weeks with training): say how many weeks it's
+  based on. Confidence `none` or no source: skip to step 4 and ask.
+- intervals.icu has no test dates: ask roughly when the thresholds were
+  last set; "don't know" leaves `*_tested_on` empty and in `gaps`.
+- Never mention body weight from the data. Use an indoor FTP only if the
+  platform has one set and the athlete confirms it.
+- Offer thresholds only for the athlete's own sports. intervals.icu fills
+  every sport with the same LTHR and max HR by default: when running and
+  cycling show identical values, say the running ones may be copied
+  defaults and ask.
+- Calendar races go into the profile's `goal` (the first A race) and on to
+  `season-goals`; confirm names, dates and priorities there.
+
+## 4. Ask only what's left, in short rounds
 
 Ask in rounds of 2–4 questions, never one long questionnaire. Skip anything
-the user already said. Accept "don't know" for any metric; never invent or
-estimate a number to fill a gap.
+the athlete already said or confirmed in step 3. Accept "don't know" for any
+metric; never invent or estimate a number to fill a gap.
 
+What the first week needs (always ask if still missing):
 1. **Sports & goal**: which of cycling / running; experience level per sport;
    main goal (event name, date, distance/elevation, or a non-event goal such
    as "raise FTP"). Runners: road, trail or a mix (`sports.running.focus`).
@@ -58,23 +113,25 @@ estimate a number to fill a gap.
    can also be set later in `season-goals`.
 2. **Availability**: hours per week; which days are available; longest
    session possible and on which day; days that must be indoor.
-3. **Current metrics** (per sport, all optional). If the intervals.icu tools
-   are available, read `athlete_settings` first and offer its values as
-   suggestions; the athlete confirms each one:
+3. **Current metrics** (per sport, all optional):
    - cycling: FTP (W) and test date, max HR, threshold HR; then "Do you use
      a different FTP indoors?" Only record `indoor_ftp_w` if yes; otherwise
      one FTP covers both
    - running: threshold pace (min/km) or a recent race result, max HR, threshold HR
    - body weight (kg) only if the user offers it or wants W/kg
-4. **Equipment & platforms**: power meter, smart trainer, HR strap, Zwift,
-   watch brand. Then: which workout files they want per sport — Zwift
-   (`zwo`), ERG/MRC for trainer apps, Garmin (`fit`) — stored in
-   `preferences.workout_files`.
-5. **Preferences**: units (default metric); cyclists: indoors, long Z2
-   broken into intervals or steady blocks? Weekly table defaults to
-   day / indoor / outdoor / coach notes; only ask if they want something else.
 
-## 4. Validate
+Can wait (ask only if not inferred, in one round, or leave for later):
+4. **Equipment & platforms**: power meter, smart trainer, HR strap, Zwift,
+   watch brand. Workout files per sport — Zwift (`zwo`), ERG/MRC for trainer
+   apps, Garmin (`fit`) — in `preferences.workout_files`: default from the
+   platforms (Zwift → `zwo`; a Garmin or other watch → `fit`) and say so;
+   `workout-export` asks if it's unset.
+5. **Preferences**: units (default metric). Leave
+   `preferences.indoor_z2_style` unset: `weekly-plan` asks the first time
+   it matters. Weekly table defaults to day / indoor / outdoor / coach
+   notes; only ask if they want something else.
+
+## 5. Validate
 
 Before writing the profile:
 - Goal date is in the future; at least 4 weeks away, otherwise flag that
@@ -83,7 +140,7 @@ Before writing the profile:
 - Each listed sport has an experience level.
 - Missing metrics are listed in `gaps`, never guessed.
 
-## 5. Output
+## 6. Output
 
 1. A short summary in prose: who, goal, weeks to go, availability, what is
    missing.
@@ -92,8 +149,10 @@ Before writing the profile:
 3. With a coach workspace: save it there (`write-profile`) and say where.
    Without one: one line telling the user to keep this file and attach it in
    future coaching chats.
-4. If `gaps` lists missing metrics, suggest running `fitness-assessment` next.
-   Otherwise suggest `season-plan`.
+4. Next: `season-goals` for the events (quick when step 3 found them), then
+   the first week (`weekly-plan`). Terrain (`local-scouting`) and a test for
+   missing thresholds (`fitness-assessment`) can come later: offer them once
+   as follow-ups, don't hold up the first week for them.
 
 ## Safety notes
 

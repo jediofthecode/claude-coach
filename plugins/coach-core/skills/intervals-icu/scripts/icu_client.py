@@ -50,14 +50,19 @@ class IcuError(Exception):
     pass
 
 
+NO_KEY_HELP = ("No intervals.icu API key. Create one in intervals.icu (Settings → Developer Settings), "
+               "then add it with /plugin configure coach-core (run `claude` in a terminal if your app has "
+               "no plugin settings; the key is stored in your system's credential store) and restart "
+               "Claude Code or the desktop app. A key exported only in ~/.zshrc or another shell profile "
+               "isn't seen by the Claude desktop app or scheduled tasks, which don't read shell profiles.")
+
+
 # ------------------------------------------------------------------ HTTP
 
 class Client:
     def __init__(self, api_key: str, athlete_id: str = "0", opener=None, sleep=time.sleep, base: str = BASE):
         if not api_key:
-            raise IcuError("No intervals.icu API key. Create one in intervals.icu (Settings → Developer "
-                           "Settings), then add it with /plugin configure coach-core (stored in your "
-                           "system's credential store) and restart Claude Code.")
+            raise IcuError(NO_KEY_HELP)
         self.athlete = str(athlete_id or "0")
         self.base = base.rstrip("/")
         self._auth = "Basic " + base64.b64encode(f"API_KEY:{api_key}".encode()).decode()

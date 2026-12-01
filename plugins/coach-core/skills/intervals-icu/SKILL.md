@@ -22,7 +22,8 @@ the athlete imports the exported workout files themselves.
    `/plugin configure coach-core`. It is stored in the system's secure
    credential store, not in a file. Restart Claude Code afterwards.
    (Fallback, e.g. for development: an `INTERVALS_ICU_API_KEY` environment
-   variable.)
+   variable. The Claude desktop app and scheduled tasks don't read shell
+   profiles such as `~/.zshrc`, so a key exported only there isn't seen.)
 3. The key never goes in `athlete.yaml`, the workspace, a chat message or a
    file. Never print, store or repeat it. If the athlete pastes it in chat,
    tell them to revoke it in intervals.icu and enter a new one in step 2.
