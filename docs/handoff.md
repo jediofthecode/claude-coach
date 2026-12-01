@@ -137,8 +137,10 @@ to confirm". Never pushes to or changes the intervals.icu calendar.
 19:00, drafts as a separate kind, a missed run catches up at next app
 launch and skips what's done. Setup guide: `docs/claude-code.md` → "Weekly
 scheduled run"; `/coach-setup` step 7 offers to create the task (and does its first Run now) (only on
-the athlete's yes). Not created yet on Patrick's machine (no scheduled tasks
-as of 2026-12-01).
+the athlete's yes). Created on Patrick's machine 2026-12-01 (task `coach-sunday`,
+saved in Auto mode, so runs don't stop on permission prompts). First Run
+now: the prompt expanded `/coach-core:coach-sunday`, plugin tools worked,
+and it correctly found W48 reviewed and W49 planned (nothing to do).
 
 ## Indoor or outdoor on the day (2026-11-30)
 
@@ -160,8 +162,8 @@ seconds). Still to check live: the swap itself (`replaces`), and back.
 
 ## Next step
 
-Roadmap item 1 (Claude.ai with less copy-paste). Alongside, when convenient: create Patrick's Sunday task
-and work through "Still to verify".
+Roadmap item 1 (Claude.ai with less copy-paste). Alongside, when convenient:
+work through "Still to verify" (the first real Sunday run is 2026-12-06).
 
 ## Still to verify (needs an installed plugin or real devices)
 
