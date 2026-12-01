@@ -16,13 +16,26 @@ the [README quickstart](../README.md#quickstart-claude-code-or-the-claude-deskto
 | `/coach-status` | Where you are: season, block, countdowns, trends, flags. |
 | `/coach-sunday` | The weekly scheduled run (below): reviews the week and drafts next week, unattended. |
 
+## Sport modules
+
+`coach-core` plans the season and the weeks; the sessions come from a sport
+module: `coach-cycling` for rides, `coach-running` for runs. `/coach-setup`
+sees which sports you do and, on your yes, installs the module for you
+(`claude plugin install coach-cycling@claude-coach`); a restart loads it.
+To do it yourself: `/plugin install coach-cycling@claude-coach` (or
+`coach-running@claude-coach`). `/coach-doctor` flags a sport in your profile
+whose module is missing.
+
 ## intervals.icu connection
 
-Create an API key in intervals.icu (Settings → Developer Settings) and enter
-it when Claude Code asks for the plugin's settings, or later with
-`/plugin configure coach-core` (in the desktop app without a plugin settings
-page, run `claude` in a terminal for this). It's kept in your system's
-secure credential store. Restart afterwards.
+`/coach-setup` walks you through this when the key is missing:
+
+1. intervals.icu → Settings → **Developer Settings** → API key → *Generate*.
+2. Enter it in coach-core's plugin settings: in the app's plugin settings
+   if it has them, otherwise in a terminal run `claude`, then
+   `/plugin configure coach-core`, paste the key, save, `/exit`. It's kept
+   in your system's secure credential store.
+3. Restart Claude fully, then `/coach-doctor` confirms the connection.
 
 The coach then pulls activities, wellness (HRV, sleep, resting HR) and your
 platform settings itself, and once you approve a week it puts the workouts
@@ -53,8 +66,13 @@ Code tab add a scheduled task:
 
 - Schedule: weekly, Sunday 19:00 (cron `0 19 * * 0`).
 - Prompt: `Run /coach-core:coach-sunday. This is unattended: ask nothing and never change the intervals.icu calendar.`
-- Then use **Run now** once and allow the coach's tools when asked
-  (always allow), so later runs don't stop on a permission prompt.
+- Then use **Run now** once (setup does this for you) and, when it asks,
+  choose **Always allow** for the coach's scripts (`python3` in Bash), the
+  coach-data tools, the intervals.icu reading tools (`athlete_settings`,
+  `sync_activities`, `sync_wellness`, `wellness`, `calendar`), the
+  `training-analyst` agent and notifications, so later runs don't stop on
+  a permission prompt. Leave `push_week` and `remove_coach_workouts`
+  asking: the Sunday run never uses them.
 
 Scheduled tasks run while the desktop app is open; if your computer is off
 or the app closed on Sunday, the run happens the next time the app starts

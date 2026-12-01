@@ -30,6 +30,24 @@ the athlete imports the exported workout files themselves.
 
 If a tool says the key is missing or refused, give step 2; don't retry.
 
+**Guided key setup** (Claude Code; from `/coach-setup` or `/coach-doctor`).
+Walk the athlete through it one step at a time, waiting for "done" after
+each; never ask them to paste the key in chat, and never run a command that
+would carry the key yourself:
+
+1. Open intervals.icu → Settings (the cog, bottom left) → **Developer
+   Settings** → API key → *Generate* (or copy the existing one).
+2. Enter it in the plugin's settings. If the app shows plugin settings for
+   coach-core, paste it there. Otherwise open a terminal, run `claude`,
+   type `/plugin configure coach-core`, paste the key into **intervals.icu
+   API key** (leave the athlete ID empty), save, then `/exit`.
+3. Restart Claude (quit the desktop app fully and reopen it, or start a new
+   `claude`), come back to this conversation and say "done".
+4. Re-check: call `athlete_settings` (or run `/coach-doctor`). Connected:
+   carry on. Still missing: the key was saved for another plugin or the
+   app wasn't fully restarted; refused: the key was mistyped or revoked,
+   make a new one. A key also exported in `~/.zshrc` can be removed now.
+
 **Strava-sourced activities**: intervals.icu doesn't share activities it got
 from Strava over its API. If `sync_activities` reports `skipped_from_strava`,
 tell the athlete once: connect their devices (Garmin, Zwift, Wahoo, ...)

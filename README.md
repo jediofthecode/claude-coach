@@ -12,25 +12,20 @@ time you have. Life gets in the way mid-week? It re-plans the rest.
 
 ## Quickstart (Claude Code or the Claude desktop app)
 
-1. **Install** the core plugin and your sport(s):
+1. **Install** the coach:
 
    ```
    /plugin marketplace add jediofthecode/claude-coach
    /plugin install coach-core@claude-coach
-   /plugin install coach-cycling@claude-coach     # if you ride
-   /plugin install coach-running@claude-coach     # if you run
    ```
 
-2. **Connect intervals.icu** (optional, recommended): create an API key in
-   intervals.icu (Settings → Developer Settings) and enter it when asked for
-   the plugin's settings, or later with `/plugin configure coach-core`
-   (run `claude` in a terminal if your app has no plugin settings). Restart
-   afterwards. Don't put it in `~/.zshrc`: the desktop app doesn't read it.
-
-3. **Run `/coach`.** The first time, it sets you up: it reads your
-   thresholds, usual training days and races from intervals.icu, asks you to
-   confirm them, fills in only what's missing and plans your first week,
-   usually within 10 minutes.
+2. **Run `/coach`.** The first time, it sets you up: it offers to install
+   the cycling and/or running module you need, walks you through
+   connecting intervals.icu (optional, recommended; one restart), reads
+   your thresholds, usual training days and races, asks you to confirm
+   them, fills in only what's missing and plans your first week, usually
+   within 10 minutes. It can also set up a Sunday run that reviews your
+   week and drafts the next one.
 
 Using Claude.ai (web or mobile) instead? See [docs/claude-ai.md](docs/claude-ai.md).
 
@@ -53,7 +48,7 @@ it. Prefer shortcuts? `/coach-week`, `/coach-adjust` and `/coach-status` go
 straight there.
 
 Optionally, a **Sunday scheduled run** reviews your week and drafts the next
-one before you check in; `/coach-setup` offers to set it up.
+one before you check in; setup offers it and does the first run with you.
 
 ## What makes it different
 
