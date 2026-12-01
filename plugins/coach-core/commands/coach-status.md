@@ -16,6 +16,8 @@ Give the athlete a status check. Workspace commands use
    trends, `stats` and a wider `--since` are available.
 3. If `status` shows a draft for a week that has no plan yet, tell the
    athlete next week is drafted and waiting for `/coach-week`.
-4. Read-only: don't change the profile or save entries.
+4. Read-only: don't change the profile or save entries. Re-rendering this
+   week's page (`weekly-plan`, "Week page") is fine: it's derived, not an
+   entry; point the athlete to it.
 
 $ARGUMENTS

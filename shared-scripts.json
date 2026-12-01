@@ -28,5 +28,8 @@
   ],
   "plugins/coach-core/skills/athlete-intake": [
     "plugins/coach-core/skills/training-review/scripts/intervals_csv.py"
+  ],
+  "plugins/coach-core/skills/weekly-plan": [
+    "plugins/coach-core/skills/training-review/scripts/compliance.py"
   ]
 }

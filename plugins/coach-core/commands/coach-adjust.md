@@ -22,7 +22,8 @@ Adjust the current week. Workspace commands use
    `new-entry plans --week <current week>` (it becomes `.r2`, `.r3`, …).
    New workout files go in `workouts/<week>.rN/`.
 4. Show only the remaining days, changed rows marked ✏️, plus the one-line
-   disclaimer.
+   disclaimer. Re-render the week page from the new revision (`weekly-plan`,
+   "Week page") and mention it's updated.
 5. If this week was pushed to intervals.icu, ask whether to update the
    calendar; on yes, `push_week` the revised week (`replace` removes dropped
    coach workouts), as in `intervals-icu`.

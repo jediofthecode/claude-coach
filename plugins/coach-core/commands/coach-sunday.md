@@ -40,7 +40,8 @@ Hard limits for this run:
    agreed plan (an outdoor alternative only where a session needs one);
    list sessions without workout files. Save in the draft format of `coach-workspace`'s
    `references/entry-formats.md` with `new-entry drafts --week <plan_week>`.
-   Follow `coaching-safety` exactly as for an agreed plan.
+   Follow `coaching-safety` exactly as for an agreed plan. Render the
+   draft's week page (`weekly-plan`, "Week page"); it shows as a draft.
 5. Notify the athlete (PushNotification when available), one line under 200
    characters, as their coach: the headline of the review and
    "Next week is drafted — run /coach-week to confirm." If the run stopped,

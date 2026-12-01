@@ -76,6 +76,10 @@ export in the workspace; the loop is the same.
 - **Workout files and calendar**: Zwift (`.zwo`), trainer apps (`.erg`,
   `.mrc`) and Garmin (`.fit`, cycling and running); approved weeks go on
   your intervals.icu calendar.
+- **A page for your week**: each week also comes as one self-contained page
+  (light and dark, phone-friendly): every day's indoor and outdoor version,
+  what's done, missed or moved, planned vs done time and a countdown to your
+  events. It's a local file; nothing is uploaded.
 - **Evidence-based prescriptions.** Coggan power zones, Friel heart-rate and
   running pace zones, Tim Cusick's interval progressions, pyramidal-then-
   polarized intensity distribution. Sources are named in the skills.

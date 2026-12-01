@@ -66,7 +66,8 @@ one before you check in; `/coach-setup` offers to set it up.
   outdoor version with the same training effect, fitted to your own climbs
   and flats.
 - **Workouts where you train**: Zwift, ERG/MRC and Garmin files; approved
-  weeks on your intervals.icu calendar.
+  weeks on your intervals.icu calendar; each week as a page you can open on
+  your phone.
 - **Safety built in**: doctor clearance, load limits, illness and red-flag rules.
 
 ## More

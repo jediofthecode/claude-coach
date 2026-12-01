@@ -175,3 +175,29 @@ cycling goes up as the indoor version (`.zwo` if exported, else
 `other_version` so the athlete sees it on the calendar and can ask the
 coach to swap on the day (`plan-adjust`); `.fit` for running.
 5. The one-line disclaimer from `coaching-safety`.
+
+## Week page
+
+After saving a plan, a plan revision or a draft, render the week as a page
+the athlete can look at on any device (`scripts/week_page.py`): each day with
+its indoor and outdoor versions, priority and status (done, moved, missed,
+today), planned vs done time, and a countdown to the next events.
+
+```
+python3 scripts/week_page.py --plan <plans/2026-W49.md> \
+  --activities <week.json> --events <events.json> --out <pages/2026-W49.html>
+```
+
+- `--activities`: the week's activities (`activity_store.py list --since
+  <monday> --until <sunday> --format json`); leave out when there are none.
+- `--events`: the profile's `season.events` as a JSON list of `name`,
+  `date`, `priority` (write it to a temporary file).
+- With a coach workspace, write to `pages/<week>.html` in it (re-rendering
+  overwrites it) and give the athlete the path; open it or show it where
+  the app can display files. Without one (Claude.ai), write it to a file and
+  give it to the athlete as a downloadable or viewable file.
+- The page is a self-contained file: nothing is loaded from or sent to
+  anywhere. Never publish it to a hosted or shared page unless the athlete
+  asks: it holds their training and health-related data.
+- The chat still gets the summary and the table; the page is for looking at
+  later, not a replacement.

@@ -94,4 +94,5 @@ claude-coach/
   activities/         imported activities, one small file each
   wellness/           daily HRV, resting HR and sleep, one file per month
   history/            previous profile versions
+  pages/2026-W49.html each week as a page to open on any device
 ```

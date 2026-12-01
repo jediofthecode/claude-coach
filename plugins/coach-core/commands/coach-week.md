@@ -41,9 +41,10 @@ Run the weekly coaching loop. Workspace commands use
    `coach-workspace` skill's `references/entry-formats.md`.
 6. If the review changed the profile (progressions, working threshold,
    adaptation notes), save it with `write-profile --expect <fingerprint>`.
-7. Show the summary, the four-column table and the file paths, and ask the
-   athlete to approve the week or say what to change. End with the one-line
-   disclaimer.
+7. Render the week page (`weekly-plan`, "Week page") to
+   `pages/<week>.html`. Show the summary, the four-column table, the file
+   paths and the page, and ask the athlete to approve the week or say what
+   to change. End with the one-line disclaimer.
 8. Once they approve (after any changes, saved as a new plan revision), and
    the intervals.icu tools are available, `push_week` that week as in
    `intervals-icu` without asking again (one event per session, an outdoor

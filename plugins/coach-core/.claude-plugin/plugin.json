@@ -1,6 +1,6 @@
 {
   "name": "coach-core",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Sport-agnostic coaching: athlete profile, season goals, weekly planning and review, plan adjustments, status checks, safety rules, local terrain scouting (cycling and running), workout export (Zwift, ERG/MRC, Garmin FIT), and an intervals.icu connection for Claude Code.",
   "author": {
     "name": "Patrick Johnson"

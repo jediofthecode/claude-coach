@@ -21,6 +21,8 @@ Layout:
   activities/2026/11/*.json    imported activities, one file each (activity_store.py)
   wellness/2026/2026-11.json   daily wellness (HRV, resting HR, sleep), one file per month
   history/                     timestamped copies of every previous athlete.yaml
+  pages/2026-W49.html          the week as a page to look at (weekly-plan's week_page.py),
+                                re-rendered from the plan and activities; safe to delete
 
 Built for synced folders: entries are new files (no edit conflicts), and the
 profile is only written if it hasn't changed since it was read (--expect).
@@ -53,7 +55,8 @@ import sys
 from datetime import date, datetime, timedelta
 
 KINDS = {"plans": "week", "reviews": "week", "adjustments": "date", "drafts": "week"}
-DIRS = ["plans", "reviews", "adjustments", "drafts", "workouts", "data", "history", "activities", "wellness"]
+DIRS = ["plans", "reviews", "adjustments", "drafts", "workouts", "data", "history", "activities", "wellness",
+        "pages"]
 PROFILE = "athlete.yaml"
 # Names cloud sync tools give to conflicting copies of athlete.yaml
 CONFLICT_PATTERNS = [
@@ -76,6 +79,7 @@ OneDrive, Dropbox, Google Drive): set CLAUDE_COACH_HOME to that folder.
 - activities/ — your imported activities, one small file each
 - wellness/ — daily HRV, resting HR and sleep, one file per month
 - history/ — previous versions of athlete.yaml
+- pages/ — each week as a page to open on any device (rebuilt by the coach)
 """
 
 

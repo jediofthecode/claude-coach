@@ -36,9 +36,11 @@ want. Workspace commands use
      plan), or a `draft` is waiting for it: `coach-week.md`. With a draft,
      open with "Your week is drafted" and ask for the check-in (days
      available, feeling 1–5).
-   - Otherwise the week is planned. From the latest revision of this
+   - Otherwise the week is planned. Sync first if the intervals.icu tools
+     are available, so done sessions show. From the latest revision of this
      week's plan, show **today's session** (indoor and outdoor, or rest)
-     and what's left this week, one line per day. Then ask how it's going:
+     and what's left this week, one line per day, and re-render the week
+     page (`weekly-plan`, "Week page") with the latest activities. Then ask how it's going:
      anything that changes the week goes to `coach-adjust.md`. On Friday to
      Sunday, if next week (`week --next`) has no plan or draft, offer to
      plan it now (`coach-week.md`).
