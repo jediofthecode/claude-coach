@@ -10,6 +10,7 @@ Start each session with `docs/handoff.md`: where things stand and the ordered ro
 - Deterministic work (file formats, zone maths) goes in `scripts/` next to the skill, with tests.
 - Bump the plugin version in `plugin.json` on every change that ships.
 - A script used by more than one skill has one source (in the skill that owns it). Other skills get a generated copy: list it in `shared-scripts.json` and run `python3 build.py sync`. Never edit a file marked GENERATED.
-- Before committing: `python3 build.py check` and run each skill's tests (`python3 -m unittest discover -s <skill>/tests`).
+- Before committing: `python3 build.py check`, the repo tests (`python3 -m unittest discover -s tools -p 'test_*.py'`), each skill's tests (`python3 -m unittest discover -s <skill>/tests`) and `claude plugin validate` on changed plugins.
+- A skill that changes `athlete.yaml` has a "Saving the profile" section (workspace: `write-profile`; Claude.ai: the whole file and the ⬇ Save line) and is listed in `tools/test_skills.py`.
 - Skills must work in two modes: with a coach workspace (local files via `coach-workspace`) and without one (attached `athlete.yaml`, e.g. Claude.ai). Never assume the workspace exists.
 - Commands in `plugins/coach-core/commands/` orchestrate skills for Claude Code; keep coaching rules in the skills, not the commands.

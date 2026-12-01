@@ -29,13 +29,14 @@ any time
 | coaching-safety | core | guardrails + medical disclaimer for every prescribing skill | v1 written |
 | athlete-intake | core | profile (`athlete.yaml`) | v1 written |
 | season-goals | core | A/B/C events, phases, targets | v1 written |
-| training-review | core | weekly data assessment (intervals.icu, CSV, .FIT) | outline + CSV import script |
+| training-review | core | weekly data assessment (intervals.icu, CSV, .FIT) | v1 + scripts + tests + `training-analyst` agent |
 | fitness-assessment | core | on-demand tests → thresholds → zones | v1 + script + tests |
 | weekly-plan | core | next week inside current phase | v1 written |
 | plan-adjust | core | mid-week changes when life gets in the way | v1 written |
 | status-check | core | read-only overview of season, trends, targets, flags | v1 written |
 | coach-workspace | core | the coach's memory: profile, plans, reviews, adjustments on disk (sync-safe) | v1 + script + tests |
 | workout-export | core | canonical workout JSON → .zwo / .erg / .mrc / Garmin .fit | v1 + script + tests |
+| intervals-icu | core | intervals.icu MCP server: sync activities/wellness/settings, push approved weeks (Claude Code) | v1 + server + tests |
 | cycling-zones | cycling | power/HR/RPE zones | v1 + script + tests |
 | cycling-session | cycling | session library + progressions by phase and need | v1 written |
 | local-scouting | core | athlete-defined terrain (both sports) + rep fitting + climb-time estimate | v1 + scripts + tests |
@@ -44,7 +45,7 @@ any time
 | running-session | running | standard library, road/trail/mix, terrain-fitted | v1 written |
 
 ## Data sources
-- intervals.icu — via browser tab, CSV export (first-class), API later (Claude Code only).
+- intervals.icu — API via the plugin's MCP server (Claude Code), CSV export (first-class everywhere), or a browser tab.
 - .FIT / .TCX / .GPX files — universal fallback, no account needed.
 - Not supported: Strava API (terms prohibit use of API data in AI applications).
 
@@ -77,7 +78,6 @@ any time
 - 2026-11-30 — Intensity distribution: pyramidal through base and build, polarized for the last 3–5 weeks before an A race (Cusick; Filipas et al. 2022).
 - 2026-11-30 — Session library: endurance, tempo, sweet spot, threshold, VO2 (long and 30/15), over-unders, low-cadence strength (event-specific), openers. Ladder position per family stored in `progressions`.
 - 2026-11-30 — Shared scripts: one source in the owning skill; generated copies in other skills via `build.py` + `shared-scripts.json`, so each skill zip and each plugin works alone. `build.py check` guards against drift.
-- 2026-12-01 — Claude.ai install: Claude.ai takes one skill per skill zip (help centre: "a ZIP file containing your skill folder"), but paid plans can upload a whole plugin (Customize → Plugins → Upload plugin; .zip with `.claude-plugin/plugin.json`, ≤ 200 MB / 5,000 files; chat loads skills, ignores agents, hooks and stdio MCP). So `build.py zip` makes three skills-only plugin bundles (cycling, running, all) plus a Coach Project template; single-skill zips stay for the Free plan. Profile-changing skills end with one save line on Claude.ai (`tools/test_skills.py`).
 - 2026-11-30 — Running: Friel pace and HR zones (consistent with cycling HR), paces in min/km or min/mile per `athlete.units`.
 - 2026-11-30 — Multi-sport: athlete chooses a time split (e.g. 70/30), set at intake or in season-goals, optionally per phase; cross-training focus recorded.
 - 2026-11-30 — Load is combined across sports; running also has a hard 10% weekly increase limit that only the athlete can override, after accepting a "strongly not recommended" waiver.
@@ -98,8 +98,8 @@ any time
 - 2026-12-01 — Goals are open (Patrick; coach-core 0.13.0): `season-goals` starts from the athlete's own goal and horizon instead of a race calendar: event (backwards from the A race, as before), performance (forwards: optional short base, build blocks with a `focus` progressing e.g. sweet spot → threshold → VO2max, retest every 1–2 blocks, no peak/taper) or general (new `maintenance` phase: mostly Z2 + one quality session per week; comeback from 60–70% load). Without an event the horizon is what the athlete says, else 8–12 weeks, then review.
 - 2026-12-01 — Z2 and recovery rides have no ramp warm-up or cool-down (Patrick, agreed; coach-cycling 0.3.5): start straight in Z2, first 5–10' at the low end (~56–65%). Warm-ups stay for tempo and harder sessions.
 - 2026-12-01 — Pages are linked: the week and season pages are given as clickable `file://` markdown links (percent-encoded absolute path), with an offer to open them in the browser.
+- 2026-12-01 — Claude.ai install: Claude.ai takes one skill per skill zip (help centre: "a ZIP file containing your skill folder"), but paid plans can upload a whole plugin (Customize → Plugins → Upload plugin; .zip with `.claude-plugin/plugin.json`, ≤ 200 MB / 5,000 files; chat loads skills, ignores agents, hooks and stdio MCP). So `build.py zip` makes three skills-only plugin bundles (cycling, running, all) plus a Coach Project template; single-skill zips stay for the Free plan. Profile-changing skills end with one save line on Claude.ai (`tools/test_skills.py`).
 - Principle (2026-11-30): Claude is the coach and the user is the athlete; the plugin is not a tool for human coaches.
-- Next agent parts (`.fit` import, intervals.icu server and analysis subagent done): intervals.icu MCP server (another import source + calendar write after confirmation), read-only analysis subagent once there's history, weekly scheduled run (done).
 
 ## Open questions
 - VO2max ladder is general practice; replace with a named-expert protocol if one is found.

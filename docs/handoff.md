@@ -135,14 +135,17 @@ Claude.ai files attached).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.14.0 (Patrick's machine has 0.12.0 until he updates),
-  coach-cycling 0.3.5, coach-running 0.1.3.
+- **Versions** — coach-core 0.14.0, coach-cycling 0.3.5, coach-running 0.1.3
+  (Patrick's machine: coach-core 0.14.0 and coach-cycling 0.3.5, updated
+  and restarted 2026-12-01).
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
-  `shared-scripts.json` and copied as GENERATED files. Before every commit:
-  `python3 build.py check`, all tests (`docs/development.md`), and
-  `claude plugin validate plugins/coach-core`.
+  `shared-scripts.json` and copied as GENERATED files. `zip` also writes
+  the Claude.ai files (`dist/claude-ai/`: three plugin bundles and the Coach
+  Project template from `claude-ai/project-instructions.md`). Before every
+  commit: `python3 build.py check`, all tests including `tools/`
+  (`docs/development.md`), and `claude plugin validate plugins/coach-core`.
 
-## Weekly scheduled run (built 2026-11-30, not yet scheduled)
+## Weekly scheduled run (built 2026-11-30, scheduled 2026-12-01)
 
 `/coach-sunday` (unattended): `weekly-run` → sync activities + wellness →
 review via `training-analyst` (saved in `reviews/`, profile changes only
@@ -218,9 +221,8 @@ Roadmap is empty: ask Patrick. Meanwhile, when convenient: work through "Still t
   `skipped_from_strava`). Such athletes stay on CSV/.fit until they connect
   devices to intervals.icu directly. A forum notice (Oct 2026, unverified)
   said Garmin data access to intervals.icu may be restricted.
-- Patrick's intervals.icu key was only in `~/.zshrc` (the desktop app got
-  an empty key). Fix: `claude plugin configure coach-core` in a terminal,
-  restart, then remove the export; `/coach-doctor` confirms.
+- Done 2026-12-01: Patrick's intervals.icu key is no longer exported in
+  `~/.zshrc` (it lives in the plugin setting).
 - Plugin icons (`.claude-plugin/icon.png`, 1024 px, one style): coach-core
   training blocks (three load weeks, a recovery week, the next block
   higher), coach-cycling a bike, coach-running a track. The listing takes

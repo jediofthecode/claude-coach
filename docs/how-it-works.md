@@ -98,7 +98,7 @@ export in the workspace; the loop is the same.
 | | Claude Code / Claude desktop app | Claude.ai (web, mobile) |
 |---|---|---|
 | Install | `coach-core` + your sport plugin(s) | one plugin bundle (or skill zips on Free) + a Coach Project |
-| Memory | workspace folder: profile, plans, reviews, activity and wellness history | you keep `athlete.yaml` and attach it |
+| Memory | workspace folder: profile, plans, reviews, activity and wellness history | `athlete.yaml` in a Coach Project; you replace it when the coach says ⬇ Save |
 | Data | intervals.icu sync (activities, wellness, settings), CSV or `.fit` in a folder | attach a CSV export or `.fit` files |
 | Analysis | `training-analyst` agent with your whole history | the same scripts on what you attach |
 | Calendar | approved weeks pushed to intervals.icu | download the workout files |
@@ -122,6 +122,7 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 | `plan-adjust` | Mid-week changes: illness, less time, missed sessions, weather. |
 | `status-check` | Read-only overview: where you are in the season, countdowns, trends, targets, flags; and the season page. |
 | `workout-export` | Writes `.zwo`, `.erg`, `.mrc` and Garmin `.fit` files from each session, and checks an outdoor alternative gives the same stimulus as the indoor session. |
+| `coach-workspace` | Claude Code: the coach's memory on disk (profile, plans, reviews, adjustments, activity and wellness history), safe in a synced folder. |
 | `intervals-icu` | Claude Code: syncs activities, wellness and settings from intervals.icu and puts approved weeks on its calendar. |
 
 In Claude Code, `coach-core` also brings:
