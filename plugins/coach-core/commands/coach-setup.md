@@ -48,7 +48,8 @@ commands use
      local task (cron `0 19 * * 0`, prompt `Run /coach-core:coach-sunday.
      This is unattended: ask nothing and never change the intervals.icu
      calendar.`) and tell them to use **Run now** once and always allow the
-     coach's tools; otherwise point them to README → "Weekly scheduled run".
+     coach's tools; otherwise point them to "Weekly scheduled run" in
+     https://github.com/jediofthecode/claude-coach/blob/main/docs/claude-code.md.
      If `CLAUDE_COACH_HOME` is set only in their shell profile, tell them
      the scheduled run won't see it and to add it under `"env"` in
      `~/.claude/settings.json`.
