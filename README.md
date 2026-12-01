@@ -61,8 +61,8 @@ one before you check in; setup offers it and does the first run with you.
   outdoor version with the same training effect, fitted to your own climbs
   and flats.
 - **Workouts where you train**: Zwift, ERG/MRC and Garmin files; approved
-  weeks on your intervals.icu calendar; each week as a page you can open on
-  your phone.
+  weeks on your intervals.icu calendar; each week and your whole season as
+  pages you can open on your phone.
 - **Safety built in**: doctor clearance, load limits, illness and red-flag rules.
 
 ## More

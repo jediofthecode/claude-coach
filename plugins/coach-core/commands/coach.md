@@ -23,7 +23,8 @@ want. Workspace commands use
      command says.
    - Availability or how they feel for the week to plan, or asking for a
      plan or review: `coach-week.md`.
-   - "Where am I?", progress, fitness, countdown questions: `coach-status.md`.
+   - "Where am I?", progress, fitness, countdown questions, "show my
+     season": `coach-status.md` (it also renders the season page).
    - Something not working (sync, intervals.icu, calendar, files):
      `coach-doctor.md`.
    - Anything else about their training (a session, zones, a race, a new

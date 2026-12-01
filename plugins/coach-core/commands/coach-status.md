@@ -16,8 +16,10 @@ Give the athlete a status check. Workspace commands use
    trends, `stats` and a wider `--since` are available.
 3. If `status` shows a draft for a week that has no plan yet, tell the
    athlete next week is drafted and waiting for `/coach-week`.
-4. Read-only: don't change the profile or save entries. Re-rendering this
-   week's page (`weekly-plan`, "Week page") is fine: it's derived, not an
-   entry; point the athlete to it.
+4. Render the season page (`status-check`, "Season page") to
+   `pages/season.html` and point the athlete to it.
+5. Read-only: don't change the profile or save entries. Re-rendering the
+   season page and this week's page (`weekly-plan`, "Week page") is fine:
+   they're derived, not entries.
 
 $ARGUMENTS

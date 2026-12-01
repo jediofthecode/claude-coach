@@ -80,6 +80,10 @@ export in the workspace; the loop is the same.
   (light and dark, phone-friendly): every day's indoor and outdoor version,
   what's done, missed or moved, planned vs done time and a countdown to your
   events. It's a local file; nothing is uploaded.
+- **A page for your season**: the status check renders the season the same
+  way: a timeline of phases with your events and today, weekly load and
+  hours with recovery weeks and load spikes marked, countdowns, targets and
+  flags.
 - **Evidence-based prescriptions.** Coggan power zones, Friel heart-rate and
   running pace zones, Tim Cusick's interval progressions, pyramidal-then-
   polarized intensity distribution. Sources are named in the skills.
@@ -113,7 +117,7 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 | `training-review` | Weekly data review: intervals.icu CSV, `.fit` files or a summary. Block position, load spikes, progressions, what the coach has learned about you. |
 | `weekly-plan` | Next week's plan from the review, your availability and how you feel. |
 | `plan-adjust` | Mid-week changes: illness, less time, missed sessions, weather. |
-| `status-check` | Read-only overview: where you are in the season, countdowns, trends, targets, flags. |
+| `status-check` | Read-only overview: where you are in the season, countdowns, trends, targets, flags; and the season page. |
 | `workout-export` | Writes `.zwo`, `.erg`, `.mrc` and Garmin `.fit` files from each session, and checks an outdoor alternative gives the same stimulus as the indoor session. |
 | `intervals-icu` | Claude Code: syncs activities, wellness and settings from intervals.icu and puts approved weeks on its calendar. |
 

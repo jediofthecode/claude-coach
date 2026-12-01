@@ -10,7 +10,7 @@ otherwise, and update this file when you finish or learn something.
 Context: on 2026-12-01 we reviewed what makes the plugin hard to set up and
 use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
 `/coach-doctor`, short README, week page, fewer install steps, small
-fixes (see "Done 2026-12-01" below).
+fixes, season page (see "Done 2026-12-01" below).
 
 1. **Claude.ai with less copy-paste.** Today 15 skill zips uploaded one at
    a time and a profile the athlete must remember to save.
@@ -21,12 +21,6 @@ fixes (see "Done 2026-12-01" below).
    - Every skill that changes the profile ends with one clear line: "⬇ Save
      this athlete.yaml; it replaces your old one."
    - Update `docs/claude-ai.md`.
-2. **Season page** (follow-up to the week page): one self-contained HTML
-   page from `status-check`: phases timeline with events and today, weekly
-   load/hours chart from the activity store, countdowns, targets and flags.
-   Same rules as `weekly-plan/scripts/week_page.py` (stdlib, no external
-   resources, light/dark, phone-first, never published unless asked);
-   saved as `pages/season.html`; `/coach-status` and `/coach` render it.
 
 ## Done 2026-12-01
 
@@ -71,6 +65,12 @@ fixes (see "Done 2026-12-01" below).
   Zwift is detected from the API's `source`/`device_name` as well as the
   name. HR still suggests `hr_strap` (an optical watch looks the same in
   the data; the athlete confirms).
+- **Season page** (coach-core 0.12.0): `status-check/scripts/season_page.py`
+  → `pages/season.html`; `/coach-status` (and `/coach` via it) renders it.
+  Input: the profile's `season` as JSON plus the check's `headline`,
+  `targets`, `flags`, and `intervals_csv.py --format json`. Checked on
+  Patrick's season (light/dark, phone/desktop) from hand-written JSON; not
+  yet rendered by a real `/coach-status` run.
 - intervals.icu missing-key error now explains that the desktop app and
   scheduled tasks don't read `~/.zshrc`.
 
@@ -116,7 +116,7 @@ fixes (see "Done 2026-12-01" below).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.11.1 (Patrick's machine has 0.11.0 until he updates),
+- **Versions** — coach-core 0.12.0 (Patrick's machine has 0.11.1 until he updates),
   coach-cycling 0.3.4, coach-running 0.1.3.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:

@@ -13,7 +13,7 @@ the [README quickstart](../README.md#quickstart-claude-code-or-the-claude-deskto
 | `/coach-setup` | Creates the workspace, reads your data, confirms your profile and season, plans your first week. |
 | `/coach-week Tue/Wed 1h30, Fri 3h, feeling 3/5` | Reviews last week against its plan, plans next week, saves both, writes workout files. |
 | `/coach-adjust woke up sick` | Re-plans the rest of the week and logs why. |
-| `/coach-status` | Where you are: season, block, countdowns, trends, flags. |
+| `/coach-status` | Where you are: season, block, countdowns, trends, flags; also as a season page. |
 | `/coach-sunday` | The weekly scheduled run (below): reviews the week and drafts next week, unattended. |
 
 ## Sport modules
@@ -113,4 +113,5 @@ claude-coach/
   wellness/           daily HRV, resting HR and sleep, one file per month
   history/            previous profile versions
   pages/2026-W49.html each week as a page to open on any device
+  pages/season.html   your season: phases, events, weekly load, targets
 ```
