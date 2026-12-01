@@ -125,9 +125,11 @@ and the variant can go either way.
   "or free ride in Zwift / outdoors: 2h at NP 200–215 W, HR under 145".
   Many athletes ride long Z2 as group or free rides in winter.
 - **Files** via `workout-export` in the athlete's formats for the indoor
-  workout; with Garmin (`fit` in their cycling formats), an outdoor
-  alternative is also exported as `<indoor file name>_outdoor.fit` with the
-  outdoor FTP.
+  workout; with Garmin (`fit` in their cycling formats), every session that
+  can be ridden outside also gets `<indoor file name>_outdoor.fit`
+  (`--outdoor`, outdoor FTP; the alternative if there is one, else the
+  session itself): efforts timed, lap button for warm-up, getting back to
+  the start and the way home (`workout-export` "Garmin outdoors").
 - **Sessions block**: a session with an outdoor alternative carries it
   under `outdoor` (`main_set`, `minutes`, `files`), so the review compares
   against whichever version was ridden. An indoor variant of a steady ride

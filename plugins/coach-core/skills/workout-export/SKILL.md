@@ -49,9 +49,20 @@ python3 scripts/workout_export.py <workout.json> --format zwo --format fit --ftp
   check the variant gives the same stimulus as the session as prescribed,
   `python3 scripts/stimulus.py <prescribed.json> <variant.json>` (time in
   each work band within 10%, intensity within 3% FTP, load within limits).
-  For Garmin users an outdoor alternative also gets a `.fit` named
-  `<indoor file name>_outdoor` with the outdoor FTP. Zwift/ERG/MRC are
-  indoor only.
+  Zwift/ERG/MRC are indoor only.
+- **Garmin outdoors** (`--outdoor`): outside, the athlete can't be at the
+  start of the climb when a warm-up timer runs out, so for Garmin users
+  every cycling session that can be ridden outside also gets
+  `<indoor file name>_outdoor.fit`, rendered with `--outdoor` and the
+  outdoor FTP: from the outdoor alternative when there is one, otherwise
+  from the session as prescribed (a long Z2 ride: the steady outdoor ride,
+  not the indoor blocks). Running `.fit` files always use `--outdoor`,
+  except treadmill sessions. In these files the efforts stay timed (they
+  are the training) and the steps around them wait for the lap button:
+  warm-up until the start ("Warm up ~15', lap at start"), each rest timed
+  for the planned minimum then "To start, lap when ready", cool-down / home.
+  A file that ends on a timed step gets "Ride home, lap to end". Indoor
+  `.fit` files stay fully timed.
 - On error, fix the JSON. Don't switch to writing the file by hand.
 - Send the files to the athlete after the weekly table, not inside it.
 
@@ -65,6 +76,9 @@ One line per format they use, only the first time or when it matters:
 - **Garmin**: the file is a standard FIT workout. How to load it depends on
   the device (e.g. copying to the device over USB); point them to their
   device's manual rather than guessing.
+- **Garmin outdoors** (first time): press lap to start each effort when
+  you're at the start of the climb or stretch; efforts and the minimum rest
+  run on their own, and the device waits for lap before the next one.
 
 ## Saving the profile
 

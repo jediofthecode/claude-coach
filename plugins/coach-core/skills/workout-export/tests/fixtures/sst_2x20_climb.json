@@ -1,0 +1,13 @@
+{
+  "name": "SST 2x20 on the climb",
+  "file_name": "W50_Sat_SST_2x20_outdoor",
+  "sport": "cycling",
+  "steps": [
+    {"type": "warmup", "duration_s": 900, "target": {"type": "power_pct", "low": 0.56, "high": 0.75}},
+    {"type": "repeat", "count": 2, "steps": [
+      {"type": "interval", "name": "SST", "duration_s": 1200, "target": {"type": "power_pct", "low": 0.88, "high": 0.94}},
+      {"type": "recovery", "duration_s": 300, "target": {"type": "power_pct", "low": 0.40, "high": 0.55}}
+    ]},
+    {"type": "cooldown", "duration_s": 600, "target": {"type": "power_pct", "low": 0.40, "high": 0.65}}
+  ]
+}

@@ -7,10 +7,14 @@ Formats:
   mrc  MRC file for trainer apps (cycling)          % FTP
   fit  Garmin FIT workout (cycling and running)     % FTP power, pace or HR
 
+--outdoor (fit only) writes a file for riding or running outside: efforts stay
+timed, everything in between waits for the lap button (see OUTDOOR RULES).
+
 Stdlib only.
 
 Usage:
   python3 workout_export.py workout.json --format zwo [--format fit ...] [--ftp 295] [--out DIR]
+  python3 workout_export.py workout.json --format fit --outdoor [--out DIR]
 """
 from __future__ import annotations
 
@@ -253,15 +257,57 @@ def _string(s: str, size: int) -> bytes:
     return b + b"\x00" * (size - len(b))
 
 
-def fit_steps(w: dict) -> list[dict]:
-    """Flatten into FIT workout_step records (repeats become a repeat step)."""
+# OUTDOOR RULES. Outside, the athlete can't be at the bottom of the climb when a
+# warm-up timer runs out, so only the efforts are timed (they are the training
+# and must not be cut short); the steps around them wait for the lap button:
+#   warmup              open: "Warm up ~15', lap at start"
+#   interval / steady   timed (a long endurance ride stays timed too, as guidance)
+#   recovery            timed for the planned rest (a guaranteed minimum), then an
+#                       open "To start, lap when ready" step for the descent or turn
+#   free                open
+#   cooldown            open: "Cool down / home, lap to end"
+#   end                 if the last step is timed, an open "Ride home, lap to end"
+#                       is added, so the device never ends the workout mid-road
+DEFAULT_NAMES = {"warmup": "Warm up", "cooldown": "Cool down / home", "free": "Free",
+                 "steady": "Steady", "interval": "Interval", "recovery": "Recover"}
+TO_START = "To start, lap when ready"
+RIDE_HOME = "Ride home, lap to end"
+
+
+def fit_name(name: str, suffix: str = "") -> str:
+    """name + suffix within the device's field; the name is shortened, never the
+    suffix (it holds the duration or the lap cue)."""
+    room = NAME_LEN - 1 - len(suffix.encode())
+    while len(name.encode()) > room:
+        name = name[:-1]
+    return name.rstrip() + suffix
+
+
+def fmt_duration(seconds: int) -> str:
+    """15' for whole minutes, 1h30' from an hour, else m:ss."""
+    m, sec = divmod(int(seconds), 60)
+    if sec:
+        return f"{m}:{sec:02d}"
+    if m >= 60:
+        h, m = divmod(m, 60)
+        return f"{h}h{m:02d}'" if m else f"{h}h"
+    return f"{m}'"
+
+
+def fit_steps(w: dict, outdoor: bool = False) -> list[dict]:
+    """Flatten into FIT workout_step records (repeats become a repeat step).
+    outdoor=True applies the OUTDOOR RULES above."""
     out = []
 
-    def add(s):
-        rec = {"name": s.get("name") or s["type"].capitalize(),
+    def add(s, open_name=None, timed_name=None):
+        name = s.get("name") or (DEFAULT_NAMES[s["type"]] if outdoor else s["type"].capitalize())
+        rec = {"name": fit_name(*timed_name) if timed_name else fit_name(name),
                "duration_type": DUR_TIME, "duration_value": int(s["duration_s"]) * 1000,
                "target_type": TGT_OPEN, "target_value": 0, "low": 0, "high": 0,
                "intensity": INTENSITY[s["type"]]}
+        if open_name:
+            rec.update(name=fit_name(name, open_name.format(dur=fmt_duration(s["duration_s"]))),
+                       duration_type=DUR_OPEN, duration_value=0)
         tgt = s.get("target")
         if s["type"] != "free" and tgt:
             if tgt["type"] == "power_pct":
@@ -278,22 +324,43 @@ def fit_steps(w: dict) -> list[dict]:
                 rec.update(target_type=TGT_HR, low=int(tgt["low_bpm"]) + 100,
                            high=int(tgt["high_bpm"]) + 100)  # +100 = absolute bpm
         out.append(rec)
+        return rec
 
+    def add_outdoor(s):
+        t = s["type"]
+        if t == "warmup":
+            add(s, open_name=" ~{dur}, lap at start")
+        elif t == "cooldown":
+            add(s, open_name=", lap to end")
+        elif t == "free":
+            add(s, open_name=" ~{dur}, lap")
+        elif t == "recovery":
+            rest = add(s, timed_name=(s.get("name") or DEFAULT_NAMES["recovery"], f" {fmt_duration(s['duration_s'])}"))
+            nxt = dict(rest, name=TO_START, duration_type=DUR_OPEN, duration_value=0)
+            out.append(nxt)
+        else:
+            add(s, timed_name=(s.get("name") or DEFAULT_NAMES[t], f" {fmt_duration(s['duration_s'])}"))
+
+    step = add_outdoor if outdoor else add
     for s in w["steps"]:
         if s["type"] == "repeat":
             first = len(out)
             for x in s["steps"]:
-                add(x)
+                step(x)
             out.append({"name": f"Repeat x{int(s['count'])}", "duration_type": DUR_REPEAT,
                         "duration_value": first, "target_type": TGT_OPEN,
                         "target_value": int(s["count"]), "low": 0, "high": 0, "intensity": 0})
         else:
-            add(s)
+            step(s)
+    if outdoor and out[-1]["duration_type"] != DUR_OPEN:
+        out.append({"name": RIDE_HOME if w["sport"] == "cycling" else "Run home, lap to end",
+                    "duration_type": DUR_OPEN, "duration_value": 0, "target_type": TGT_OPEN,
+                    "target_value": 0, "low": 0, "high": 0, "intensity": INTENSITY["cooldown"]})
     return out
 
 
-def to_fit(w: dict, ftp=None, created: int | None = None) -> bytes:
-    steps = fit_steps(w)
+def to_fit(w: dict, ftp=None, created: int | None = None, outdoor: bool = False) -> bytes:
+    steps = fit_steps(w, outdoor)
     created = int(created if created is not None else time.time()) - FIT_EPOCH
     body = b""
     # file_id: type, manufacturer (255 = development), product, time_created
@@ -324,17 +391,19 @@ def slug(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_") or "workout"
 
 
-def export(w: dict, formats, out_dir: pathlib.Path, ftp=None) -> list[pathlib.Path]:
+def export(w: dict, formats, out_dir: pathlib.Path, ftp=None, outdoor: bool = False) -> list[pathlib.Path]:
     validate(w)
     allowed = FORMATS_BY_SPORT[w["sport"]]
     bad = [f for f in formats if f not in allowed]
     if bad:
         raise WorkoutError(f"{w['sport']} workouts can be exported as {sorted(allowed)}, not {bad}")
+    if outdoor and set(formats) != {"fit"}:
+        raise WorkoutError("--outdoor is for Garmin .fit only; zwo/erg/mrc are indoor formats")
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     for f in formats:
         fn, mode = RENDERERS[f]
-        content = fn(w) if f in ("zwo",) else fn(w, ftp)
+        content = fn(w) if f in ("zwo",) else fn(w, ftp, outdoor=outdoor) if f == "fit" else fn(w, ftp)
         path = out_dir / f"{slug(w.get('file_name') or w['name'])}.{f}"
         with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as fh:
             fh.write(content)
@@ -348,11 +417,13 @@ def main():
     ap.add_argument("--format", action="append", required=True, choices=sorted(RENDERERS))
     ap.add_argument("--ftp", type=int, help="FTP in watts (required for erg)")
     ap.add_argument("--out", default=".", help="output directory")
+    ap.add_argument("--outdoor", action="store_true",
+                    help="fit only: time the efforts, lap button for warm-up, getting to the start and cool-down")
     a = ap.parse_args()
     with open(a.workout, encoding="utf-8") as f:
         w = json.load(f)
     try:
-        paths = export(w, a.format, pathlib.Path(a.out), a.ftp)
+        paths = export(w, a.format, pathlib.Path(a.out), a.ftp, a.outdoor)
     except WorkoutError as e:
         sys.exit(f"error: {e}")
     print(json.dumps({"files": [str(p) for p in paths],

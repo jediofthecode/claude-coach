@@ -78,7 +78,10 @@ export in the workspace; the loop is the same.
   terrain treatment.
 - **Workout files and calendar**: Zwift (`.zwo`), trainer apps (`.erg`,
   `.mrc`) and Garmin (`.fit`, cycling and running); approved weeks go on
-  your intervals.icu calendar.
+  your intervals.icu calendar. Garmin files for riding or running outside
+  don't march on by the clock: each effort is timed, but the device waits
+  for the lap button after the warm-up and between efforts, so you start
+  every rep at the bottom of the climb, after a guaranteed minimum rest.
 - **A page for your week**: each week also comes as one self-contained page
   (light and dark, phone-friendly): every day's indoor and outdoor version,
   what's done, missed or moved, planned vs done time and a countdown to your

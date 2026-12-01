@@ -99,8 +99,11 @@ Wellness, settings and the calendar work either way.
   week with `replace: false` and one entry: the other version's file
   (outdoor: the `_outdoor.fit`, `indoor: false`, `type: Ride`),
   `replaces` = the file now on the calendar, and `other_version` = the
-  version swapped out. Without an outdoor file, swap only the notes: push
-  the same file again with the outdoor version as `description`.
+  version swapped out. Garmin users have an `_outdoor.fit` for every
+  session that can be ridden outside (lap-button steps), so swap to it even
+  when the session rides the same both ways; the device then gets the
+  outdoor file. Without an outdoor file, swap only the notes: push the
+  same file again with the outdoor version as `description`.
 - Re-pushing the same week updates it; `replace` (default) removes coach
   workouts no longer in the plan, e.g. after `plan-adjust`. Use
   `remove_coach_workouts` when a week is cancelled.

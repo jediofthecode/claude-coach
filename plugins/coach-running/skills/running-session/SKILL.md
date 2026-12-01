@@ -53,4 +53,6 @@ One version (running is the same indoors and out), with:
 2. Structure with paces (road) or HR/RPE (hills, trail) in the athlete's unit.
 3. Where: which terrain segment or alternative.
 4. Coach notes: priority, what to record, fuelling for runs over 75–90 min.
-5. Workout JSON for `workout-export` (Garmin `.fit` uses pace or HR targets).
+5. Workout JSON for `workout-export` (Garmin `.fit` uses pace or HR targets
+   and is rendered with `--outdoor` unless it's a treadmill session: reps
+   timed, lap button to start each rep and for warm-up and the way home).

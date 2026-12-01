@@ -19,6 +19,17 @@ Claude.ai files attached).
 
 ## Done 2026-12-01
 
+- **Outdoor Garmin files that wait for the lap button** (coach-core 0.15.0,
+  coach-running 0.1.4; Patrick, from a month on JOIN: its Garmin files
+  auto-advance every step, useless outside). `workout_export.py --outdoor`
+  (fit only): efforts timed; warm-up, cool-down and free steps open (lap);
+  each recovery = timed planned rest + open "To start, lap when ready"
+  inside the repeat; a file ending on a timed step gets "Ride/Run home".
+  Step names carry duration and lap cue (name shortened, never the cue).
+  Garmin users get `<file>_outdoor.fit` for every session that can be
+  ridden outside (not only alternatives); running `.fit` is always outdoor
+  except treadmill; the outdoor swap on intervals.icu pushes it. Test files
+  for Patrick's Edge in `dist/garmin-test/` (git-ignored). Not yet ridden.
 - **Claude.ai with less copy-paste** (coach-core 0.14.0). Checked the
   rules (help centre + claude.com/docs/plugins, 2026-12-01): a skill zip
   holds one skill; multi-skill zips aren't documented. Paid plans can
@@ -135,9 +146,9 @@ Claude.ai files attached).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.14.0, coach-cycling 0.3.5, coach-running 0.1.3
-  (Patrick's machine: coach-core 0.14.0 and coach-cycling 0.3.5, updated
-  and restarted 2026-12-01).
+- **Versions** — coach-core 0.15.0, coach-cycling 0.3.5, coach-running 0.1.4
+  (Patrick's machine: coach-core 0.14.0 and coach-cycling 0.3.5 until he
+  updates).
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. `zip` also writes
   the Claude.ai files (`dist/claude-ai/`: three plugin bundles and the Coach
@@ -207,8 +218,12 @@ Roadmap is empty: ask Patrick. Meanwhile, when convenient: work through "Still t
   reaching the scripts and both MCP servers; PushNotification from an
   unattended session (if it's skipped, the run's final message is the
   fallback); a missed run catching up at launch.
-- Garmin `.fit` workout files on a physical device; `.fit` activity import
-  from Wahoo recordings.
+- Garmin `.fit` workout files on a physical device, especially the
+  outdoor (lap-button) files: Patrick to ride `dist/garmin-test/
+  Lap_test_3x2_outdoor.fit` on his Edge (does an open step show the lap
+  cue and elapsed time; does the repeat jump back after "To start"?).
+  The Garmin FIT SDK decoder test is skipped here (`garmin-fit-sdk` not
+  installed). `.fit` activity import from Wahoo recordings.
 - Already checked with real files (2026-11-30): Zwift and Garmin Connect
   `.fit` imports (start to the second, NP within 1 W, counted once against
   intervals.icu); intervals.icu settings, wellness, calendar push/update/

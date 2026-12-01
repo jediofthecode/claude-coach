@@ -99,6 +99,7 @@ any time
 - 2026-12-01 — Z2 and recovery rides have no ramp warm-up or cool-down (Patrick, agreed; coach-cycling 0.3.5): start straight in Z2, first 5–10' at the low end (~56–65%). Warm-ups stay for tempo and harder sessions.
 - 2026-12-01 — Pages are linked: the week and season pages are given as clickable `file://` markdown links (percent-encoded absolute path), with an offer to open them in the browser.
 - 2026-12-01 — Claude.ai install: Claude.ai takes one skill per skill zip (help centre: "a ZIP file containing your skill folder"), but paid plans can upload a whole plugin (Customize → Plugins → Upload plugin; .zip with `.claude-plugin/plugin.json`, ≤ 200 MB / 5,000 files; chat loads skills, ignores agents, hooks and stdio MCP). So `build.py zip` makes three skills-only plugin bundles (cycling, running, all) plus a Coach Project template; single-skill zips stay for the Free plan. Profile-changing skills end with one save line on Claude.ai (`tools/test_skills.py`).
+- 2026-12-01 — Outdoor Garmin files (Patrick): efforts stay timed so the athlete can't cut a 20' rep to 10'; warm-up, getting back to the start and the way home wait for the lap button; each rest is timed for the planned minimum, then open. Indoor files and Zwift/ERG/MRC stay fully timed. Every rideable-outside session gets an `_outdoor.fit` for Garmin users, not only those with an outdoor alternative.
 - Principle (2026-11-30): Claude is the coach and the user is the athlete; the plugin is not a tool for human coaches.
 
 ## Open questions

@@ -27,7 +27,7 @@
 | `steps[].target` | optional; omit for an open step |
 | `steps[].cadence` | optional rpm (Zwift only) |
 | `steps[].note` | optional on-screen message (Zwift only) |
-| `steps[].name` | optional step name (Garmin) |
+| `steps[].name` | optional step name (Garmin); keep it short, e.g. `SST`: outdoor files add the duration and the lap cue |
 | `repeat` | `count` + `steps`; no nesting |
 
 Targets:

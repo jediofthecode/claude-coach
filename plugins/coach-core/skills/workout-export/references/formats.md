@@ -19,5 +19,13 @@ Binary FIT file, type "workout": `file_id`, `workout`, then one
   Garmin steps have no ramps. The device's FTP applies.
 - Pace: speed band in m/s.
 - HR: absolute bpm (stored as bpm + 100, per the FIT profile).
+- `--outdoor`: efforts (`interval`, `steady`) keep a time duration; warm-up,
+  cool-down and free steps are "open" (duration type 5: until the lap
+  button); each recovery becomes a timed step for the planned rest plus an
+  open "To start, lap when ready" step with the same target, inside the
+  repeat. A file ending on a timed step gets an open "Ride/Run home" step.
+  Step names carry the planned duration and the lap cue (31 bytes; the
+  name is shortened, never the cue).
 Checked with Garmin's official FIT SDK decoder (Python `garmin-fit-sdk`):
-valid header/file CRCs, no decode errors. Not yet tested on a physical device.
+valid header/file CRCs, no decode errors (outdoor files: not yet run
+through the SDK). Not yet tested on a physical device.
