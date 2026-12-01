@@ -124,7 +124,9 @@ What the first week needs (always ask if still missing):
    cross-training focus (e.g. "running to stay fit through winter"); these
    can also be set later in `season-goals`.
 2. **Availability**: hours per week; which days are available; longest
-   session possible and on which day; days that must be indoor.
+   session possible and on which day; days that must be indoor. Cyclists:
+   "What's the longest you'll ride indoors?" (`availability.indoor_max_minutes`;
+   only if lower than their longest day; "no limit" leaves it empty).
 3. **Current metrics** (per sport, all optional):
    - cycling: FTP (W) and test date, max HR, threshold HR; then "Do you use
      a different FTP indoors?" Only record `indoor_ftp_w` if yes; otherwise

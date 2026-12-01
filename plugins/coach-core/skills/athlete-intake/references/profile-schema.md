@@ -60,6 +60,8 @@ availability:
     thu: { max_minutes: 60, indoor_only: true }
     sat: { max_minutes: 180 }
     sun: { max_minutes: 120 }
+  indoor_max_minutes: 180           # (opt) longest ride the athlete will do indoors;
+                                    # empty = no limit. Longer rides get a capped indoor version.
 
 preferences:
   weekly_table: [day, indoor, outdoor, notes]   # default; athlete may change

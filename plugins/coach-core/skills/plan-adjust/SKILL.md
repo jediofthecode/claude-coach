@@ -56,6 +56,9 @@ swap that day's workout right away, without asking again (the athlete's
 request is the approval; how: `intervals-icu`, "Swap on the day"). A
 session with no alternative and no fitting terrain stays indoors (or, if
 they can't ride indoors, re-plan the day with the rules above).
+A ride longer than `availability.indoor_max_minutes` going indoors rides
+its capped indoor version (`weekly-plan` section 5); if the plan has none,
+write one by the same rules (with a new cap if the athlete gives one).
 
 **Extra time**: extend Z2, not intensity. Don't add a hard session.
 

@@ -87,6 +87,41 @@ class StimulusTest(unittest.TestCase):
         two_hours = {**blocks, "steps": [{**blocks["steps"][0], "count": 2}]}
         self.assertFalse(st.compare(outdoor, two_hours)["same_stimulus"])
 
+    def test_long_ride_capped_indoors(self):
+        def z2(minutes, low, high):
+            return {"name": f"Z2 {minutes}'", "sport": "cycling", "steps": [
+                {"type": "steady", "duration_s": minutes * 60, "target": {"type": "power_pct", "low": low, "high": high}}]}
+        outdoor = z2(240, 0.62, 0.72)                      # 4h outdoors, load ~180
+        upper_z2 = z2(180, 0.70, 0.75)                     # 3h indoors, upper Z2, ~88% of the load
+        r = st.compare(outdoor, upper_z2, indoor_max_min=180)
+        self.assertTrue(r["same_stimulus"], r["issues"])
+        self.assertIn("capped-indoor allowance", r["notes"][0])
+        self.assertFalse(st.compare(outdoor, upper_z2)["same_stimulus"])   # without the cap: too little
+        r = st.compare(outdoor, z2(180, 0.62, 0.72), indoor_max_min=180)    # just cut short
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(r["issues"][0].startswith("load"))
+        r = st.compare(outdoor, z2(200, 0.70, 0.75), indoor_max_min=180)
+        self.assertTrue(r["issues"][0].startswith("duration: 200.0 min is over the indoor cap of 180"))
+        r = st.compare(outdoor, z2(180, 0.76, 0.85), indoor_max_min=180)    # made up with tempo
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(any(i.startswith("one version has work") for i in r["issues"]))
+
+    def test_capped_ride_keeps_its_work(self):
+        def long_ride(z2_min, ss_reps, low=0.68, high=0.74):
+            return {"name": "Long + SS", "sport": "cycling", "steps": [
+                {"type": "steady", "duration_s": z2_min * 60, "target": {"type": "power_pct", "low": low, "high": high}},
+                {"type": "repeat", "count": ss_reps, "steps": [
+                    {"type": "interval", "duration_s": 900, "target": {"type": "power_pct", "low": 0.88, "high": 0.93}},
+                    {"type": "recovery", "duration_s": 300, "target": {"type": "power_pct", "value": 0.6}}]}]}
+        outdoor = long_ride(150, 3)                        # 2h30 Z2 + 3x15' SS = 3h30
+        r = st.compare(outdoor, long_ride(120, 3, 0.72, 0.75), indoor_max_min=180)   # 3h: less, higher Z2
+        self.assertTrue(r["same_stimulus"], r["issues"])
+        self.assertFalse(st.compare(long_ride(180, 3), long_ride(120, 3, 0.72, 0.75),
+                                    indoor_max_min=180)["same_stimulus"])  # 4h -> 3h with work: too much lost
+        r = st.compare(outdoor, long_ride(135, 2, 0.72, 0.75), indoor_max_min=180)  # cut a rep to fit: no
+        self.assertFalse(r["same_stimulus"])
+        self.assertTrue(any(i.startswith("tempo to threshold") for i in r["issues"]))
+
     def test_running_and_hr_targets_are_refused(self):
         run = {"name": "R", "sport": "running", "steps": [
             {"type": "steady", "duration_s": 600, "target": {"type": "pace", "low_s_per_km": 300, "high_s_per_km": 290}}]}
@@ -105,6 +140,9 @@ class StimulusTest(unittest.TestCase):
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(r.stdout.startswith("same stimulus"))
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), str(d / "in.json"), str(d / "out.json"),
+                            "--indoor-max", "30"], capture_output=True, text=True)
+        self.assertIn("over the indoor cap of 30 min", r.stdout)
         r = subprocess.run([sys.executable, "-I", str(SCRIPT), str(d / "in.json"), str(d / "nope.json")],
                            capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)

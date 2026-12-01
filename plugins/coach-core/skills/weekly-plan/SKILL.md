@@ -36,6 +36,10 @@ long Z2 broken into blocks (e.g. 10' on / 1' easy, or 20–30' blocks that
 change cadence or power), or steady?" and include the answer in the profile
 update. Until they answer, break it up (section 5).
 
+If a ride next week is longer than about 2h30 and
+`availability.indoor_max_minutes` is not set, ask once: "What's the longest
+you'll ride indoors?" ("no limit" is an answer: leave it empty).
+
 ## 2. Place the week
 
 From `season` and `adaptation.block_pattern`, work out:
@@ -115,6 +119,27 @@ and the variant can go either way.
     75, a few short tempo lifts only if the plan has them).
   - `steady`: continuous Z2, if the athlete asked for it.
   The outdoor version stays the steady ride (NP target, climb cap).
+- **Capped indoor version** when a ride is longer than
+  `availability.indoor_max_minutes` (e.g. 4h prescribed, 3h max indoors).
+  The outdoor ride stays as prescribed; the indoor version fits the cap and
+  aims for the same work, not the same hours. Outdoors a long ride carries
+  roughly 10–20% coasting (descents, junctions, stops) and indoors there is
+  none, so a shorter ride with no coasting gives about the same work
+  (general practice). Build it in this order:
+  1. Keep every work block (tempo, sweet spot, intervals) as prescribed.
+  2. Cut Z2 time to fit the cap.
+  3. Move the remaining Z2 to its upper half (about 70–75% FTP, never
+     above Z2), still broken up per `indoor_z2_style`.
+  Check it with `stimulus.py <outdoor.json> <indoor.json> --indoor-max
+  <cap>`: work unchanged, at least 85% of the outdoor load, within the cap.
+  Never add tempo or extra intensity to make up the load. If it doesn't
+  pass (e.g. 5h prescribed, 3h cap), say so and offer, in this order: ride
+  it outdoors; move the long ride to a day the athlete can ride outside; or
+  accept the shorter indoor ride as less load this week (don't make it up
+  later). Coach notes: a capped ride trains the aerobic work but less of
+  the time-in-the-saddle and fuelling a long event needs, so in build and
+  peak for a long A event recommend the outdoor version when weather
+  allows.
 - **Same stimulus, checked.** A variant (either direction) must pass
   `workout-export`'s `stimulus.py` against the session as prescribed: same
   time in each work band (±10%), same intensity (±3% FTP), load within the
@@ -134,7 +159,9 @@ and the variant can go either way.
   under `outdoor` (`main_set`, `minutes`, `files`), so the review compares
   against whichever version was ridden. An indoor variant of a steady ride
   is the indoor `main_set` (e.g. "18x10' Z2 / 1' easy"), with the outdoor
-  `main_set` "3h Z2 steady".
+  `main_set` "3h Z2 steady". A capped indoor version is the same: indoor
+  `main_set` and `minutes` (e.g. "3h upper Z2, 6x30'", 180), outdoor
+  `main_set` and `minutes` ("4h Z2 steady", 240).
 - **Coach notes** may say which version you'd pick if the weather allows;
   neither is required (except indoor-only days or no fitting terrain).
   Approving the week approves both.

@@ -28,6 +28,19 @@ outdoors (riding to a climb, descents as recovery): extra load from it is a
 note to check against the day's time, not a different stimulus. Open steps
 (no target) count as endurance.
 
+Capped indoor version (--indoor-max MIN): the athlete's longest indoor ride
+(`availability.indoor_max_minutes`) is shorter than the ride as prescribed
+(e.g. 4h outdoors, 3h max on the trainer). The reference is the full ride,
+the alternative the indoor version, which must:
+- fit the cap;
+- keep every minute of work and its intensity (same band and intensity rules);
+- reach at least 85% of the reference load (and no more than 10% above).
+Outdoors a long ride carries roughly 10-20% coasting (descents, junctions,
+stops) and indoors there is none, so a shorter, slightly higher Z2 ride
+indoors gives about the same work (general practice, not a named protocol).
+Endurance riding stays below 76% FTP, so the band check stops the load being
+made up with tempo.
+
 Stdlib only.
 """
 from __future__ import annotations
@@ -43,6 +56,7 @@ import workout_export as wx  # noqa: E402
 BANDS = (("endurance", 0.0, 0.76), ("tempo_to_threshold", 0.76, 1.05), ("above_threshold", 1.05, 99.0))
 WORK = ("tempo_to_threshold", "above_threshold")
 BAND_TOL, BAND_MIN_TOL_MIN, INTENSITY_TOL, LOAD_TOL = 0.10, 1.0, 0.03, 0.10
+CAPPED_LOAD_FLOOR = 0.85  # capped indoor version: no coasting indoors (see docstring)
 
 
 class StimulusError(Exception):
@@ -85,9 +99,13 @@ def _close(ref: float, other: float, rel: float, abs_tol: float = 0.0) -> bool:
     return abs(other - ref) <= max(abs(ref) * rel, abs_tol)
 
 
-def compare(reference: dict, alternative: dict) -> dict:
+def compare(reference: dict, alternative: dict, indoor_max_min: float | None = None) -> dict:
+    """indoor_max_min: the alternative is the indoor version of a ride longer than the athlete's
+    indoor cap; it must fit the cap and may carry less load (CAPPED_LOAD_FLOOR)."""
     a, b = profile(reference), profile(alternative)
     issues = []
+    if indoor_max_min is not None and b["minutes"] > indoor_max_min + 1e-9:
+        issues.append(f"duration: {b['minutes']} min is over the indoor cap of {indoor_max_min:g} min")
     for band in WORK:
         x, y = a["bands_min"][band], b["bands_min"][band]
         if not _close(x, y, BAND_TOL, BAND_MIN_TOL_MIN):
@@ -99,13 +117,16 @@ def compare(reference: dict, alternative: dict) -> dict:
         issues.append(f"work intensity: {ib:.0%} vs {ia:.0%} FTP")
     notes = []
     load = f"load: {b['load']} vs {a['load']} ({_pct(a['load'], b['load'])})"
-    if b["load"] < a["load"] * (1 - LOAD_TOL):
+    floor = CAPPED_LOAD_FLOOR if indoor_max_min is not None else 1 - LOAD_TOL
+    if b["load"] < a["load"] * floor:
         issues.append(load)
     elif b["load"] > a["load"] * (1 + LOAD_TOL):
-        if ia is None:
+        if ia is None or indoor_max_min is not None:
             issues.append(load)
         else:
             notes.append(load + f", from extra endurance riding ({b['minutes']} vs {a['minutes']} min)")
+    if indoor_max_min is not None and not issues and b["load"] < a["load"] * (1 - LOAD_TOL):
+        notes.append(load + ", within the capped-indoor allowance (no coasting indoors)")
     return {"same_stimulus": not issues, "issues": issues, "notes": notes, "reference": a, "alternative": b}
 
 
@@ -117,11 +138,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("reference", help="the session as planned (usually indoor)")
     ap.add_argument("alternative", help="the other version (usually outdoor)")
+    ap.add_argument("--indoor-max", type=float, metavar="MIN",
+                    help="the alternative is the indoor version capped at the athlete's longest indoor ride")
     ap.add_argument("--format", choices=("json", "text"), default="text")
     a = ap.parse_args(argv)
     try:
         ws = [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in (a.reference, a.alternative)]
-        r = compare(*ws)
+        r = compare(*ws, indoor_max_min=a.indoor_max)
     except (StimulusError, wx.WorkoutError, json.JSONDecodeError, OSError) as e:
         sys.exit(f"error: {e}")
     if a.format == "json":

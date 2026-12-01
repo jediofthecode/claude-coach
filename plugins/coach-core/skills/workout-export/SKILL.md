@@ -52,6 +52,10 @@ python3 scripts/workout_export.py <workout.json> --format zwo --format fit --ftp
   check the variant gives the same stimulus as the session as prescribed,
   `python3 scripts/stimulus.py <prescribed.json> <variant.json>` (time in
   each work band within 10%, intensity within 3% FTP, load within limits).
+  A capped indoor version of a ride longer than the athlete's indoor cap
+  (`weekly-plan` section 5) is checked with the outdoor ride as reference
+  and `--indoor-max <availability.indoor_max_minutes>`: same work, at least
+  85% of the load, within the cap.
   Zwift/ERG/MRC are indoor only.
 - **Garmin outdoors** (`--outdoor`): outside, the athlete can't be at the
   start of the climb when a warm-up timer runs out, so for Garmin users

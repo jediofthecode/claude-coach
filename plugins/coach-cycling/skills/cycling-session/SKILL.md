@@ -72,8 +72,10 @@ For each session produce:
    Long Z2 indoors is an indoor variant, broken up so hours on the trainer
    stay bearable (10' Z2 / 1' easy, or 20–30' blocks changing cadence or
    power within Z2), per `preferences.indoor_z2_style`; same stimulus as the
-   steady ride (`stimulus.py`). Always add the open-ride option
-   (`weekly-plan`).
+   steady ride (`stimulus.py`). A ride longer than
+   `availability.indoor_max_minutes` gets a capped indoor version: same
+   work, less Z2 at its upper end (`weekly-plan` section 5). Always add the
+   open-ride option (`weekly-plan`).
 3. **Outdoors** via `outdoor-ride`: the same workout with outdoor targets,
    the steady ride for long Z2 (the indoor side is the variant), or, for
    sessions hard to ride outside (long sweet-spot or threshold blocks), an

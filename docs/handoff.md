@@ -19,6 +19,14 @@ Claude.ai files attached).
 
 ## Done 2026-12-01
 
+- **Indoor ride cap** (coach-core 0.17.0, coach-cycling 0.3.6; Patrick:
+  "3 hours max indoors, 4 hours outdoors, and the 4h outdoors likely has
+  less or equal stimulus"). Optional `availability.indoor_max_minutes`;
+  rides over it get a capped indoor version (work kept, Z2 shortened and
+  moved to upper Z2), checked by `stimulus.py --indoor-max` (≥ 85% of the
+  outdoor load). Rules in `weekly-plan` section 5; details in skill-map
+  2026-12-01. Patrick's profile doesn't have the field yet: `weekly-plan`
+  asks the next time a ride is over ~2h30.
 - **Session review** (coach-core 0.16.0; Patrick: "analyse the day's
   workout vs the prescribed one and give feedback"; he chose intervals.icu
   + .fit and a new command). `session-review` skill + `/coach-session`;
@@ -170,7 +178,7 @@ Claude.ai files attached).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.16.0, coach-cycling 0.3.5, coach-running 0.1.4
+- **Versions** — coach-core 0.17.0, coach-cycling 0.3.6, coach-running 0.1.4
   (Patrick's machine: coach-core 0.14.0 and coach-cycling 0.3.5 until he
   updates).
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
