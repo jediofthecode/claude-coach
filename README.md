@@ -27,19 +27,30 @@ time you have. Life gets in the way mid-week? It re-plans the rest.
    (run `claude` in a terminal if your app has no plugin settings). Restart
    afterwards. Don't put it in `~/.zshrc`: the desktop app doesn't read it.
 
-3. **Run `/coach-setup`.** The coach reads your thresholds, usual training
-   days and races from intervals.icu, asks you to confirm them, fills in
-   only what's missing and plans your first week, usually within 10 minutes.
+3. **Run `/coach`.** The first time, it sets you up: it reads your
+   thresholds, usual training days and races from intervals.icu, asks you to
+   confirm them, fills in only what's missing and plans your first week,
+   usually within 10 minutes.
 
 Using Claude.ai (web or mobile) instead? See [docs/claude-ai.md](docs/claude-ai.md).
 
 ## Every week
 
-| Command | When |
-|---|---|
-| `/coach-week Tue/Wed 1h30, Fri 3h, feeling 3/5` | Once a week: reviews last week, plans the next; once you approve, it goes on your intervals.icu calendar. |
-| `/coach-adjust woke up sick` | Something came up: re-plans the rest of the week. |
-| `/coach-status` | Any time: season, block, countdowns, trends, flags. |
+Just run **`/coach`**, with or without a few words. It works out what's
+needed: your weekly check-in when next week isn't planned yet, today's
+session otherwise, a re-plan when you say what came up.
+
+```
+/coach
+/coach next week Tue/Wed 1h30, Fri 3h, feeling 3/5
+/coach woke up sick
+/coach where am I?
+```
+
+Once you approve a week it goes on your intervals.icu calendar. Something
+not working? **`/coach-doctor`** checks your setup and tells you how to fix
+it. Prefer shortcuts? `/coach-week`, `/coach-adjust` and `/coach-status` go
+straight there.
 
 Optionally, a **Sunday scheduled run** reviews your week and drafts the next
 one before you check in; `/coach-setup` offers to set it up.

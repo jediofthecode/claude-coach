@@ -53,9 +53,12 @@ commands use
      If `CLAUDE_COACH_HOME` is set only in their shell profile, tell them
      the scheduled run won't see it and to add it under `"env"` in
      `~/.claude/settings.json`.
-7. Finish with the weekly rhythm in one or two lines: `/coach-week` each
-   week (with intervals.icu: "I'll pull your data"; without: "drop your
-   export in `data/` first"), `/coach-adjust` when life gets in the way,
-   `/coach-status` any time.
+7. Run `coach_doctor.py` (in `coach-workspace/scripts/`) quietly and
+   mention only what it says to fix or warns about, e.g. a key or
+   `CLAUDE_COACH_HOME` exported only in `~/.zshrc`.
+8. Finish with the rhythm in one line: "From now on, just run `/coach`: I'll
+   work out whether it's time to check in, adjust or plan" (with
+   intervals.icu: "I'll pull your data"; without: "drop your export in
+   `data/` first").
 
 Starting context from the athlete: $ARGUMENTS

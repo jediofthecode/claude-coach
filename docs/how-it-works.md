@@ -114,8 +114,9 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 | `intervals-icu` | Claude Code: syncs activities, wellness and settings from intervals.icu and puts approved weeks on its calendar. |
 
 In Claude Code, `coach-core` also brings:
-- **Commands**: `/coach-setup`, `/coach-week`, `/coach-adjust`,
-  `/coach-status` and the unattended `/coach-sunday`.
+- **Commands**: `/coach` (the entry point: picks the right one for you),
+  `/coach-setup`, `/coach-week`, `/coach-adjust`, `/coach-status`,
+  `/coach-doctor` (setup check) and the unattended `/coach-sunday`.
 - **`training-analyst` agent**: the coach's own behind-the-scenes step that
   crunches your activities, wellness trends and plan compliance before each
   weekly review. It's read-only: it can't change files or your calendar.

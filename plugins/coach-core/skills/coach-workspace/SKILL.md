@@ -105,6 +105,14 @@ and read with `scripts/wellness_store.py list --since <date>`. Without the
 intervals.icu connection it stays empty; reviews then rely on what the
 athlete reports.
 
+## Setup check
+
+`scripts/coach_doctor.py [--format json]` checks Python, the workspace,
+the profile, sync conflicts, data freshness, the weekly state, and
+environment variables set only in shell profiles (which the desktop app and
+scheduled runs don't read). It never prints a secret. When something isn't
+working, run it and give the athlete its fixes (`/coach-doctor`).
+
 ## Formats
 
 Plans, reviews and adjustments: `references/entry-formats.md`.

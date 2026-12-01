@@ -8,6 +8,8 @@ the [README quickstart](../README.md#quickstart-claude-code-or-the-claude-deskto
 
 | Command | What it does |
 |---|---|
+| `/coach [anything]` | The one to remember: works out what's needed (setup, weekly check-in, today's session, a re-plan, status) and does it. |
+| `/coach-doctor` | Checks Python, the workspace, profile, intervals.icu, data and the Sunday run, and says how to fix what isn't right. |
 | `/coach-setup` | Creates the workspace, reads your data, confirms your profile and season, plans your first week. |
 | `/coach-week Tue/Wed 1h30, Fri 3h, feeling 3/5` | Reviews last week against its plan, plans next week, saves both, writes workout files. |
 | `/coach-adjust woke up sick` | Re-plans the rest of the week and logs why. |
