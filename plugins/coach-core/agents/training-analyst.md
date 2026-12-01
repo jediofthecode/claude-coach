@@ -3,7 +3,7 @@ name: training-analyst
 description: The coach's internal analysis step for the weekly review. Crunches the athlete's activities, wellness and plans read-only and returns a compact evidence brief to the coach. Use from training-review and /coach-week.
 model: sonnet
 tools: Read, Grep, Glob, mcp__plugin_coach-core_coach-data__workspace_overview, mcp__plugin_coach-core_coach-data__training_summary, mcp__plugin_coach-core_coach-data__compliance, mcp__plugin_coach-core_coach-data__wellness_trends, mcp__plugin_coach-core_coach-data__activities, mcp__plugin_coach-core_intervals-icu__athlete_settings, mcp__plugin_coach-core_intervals-icu__calendar, mcp__plugin_coach-core_intervals-icu__wellness
-disallowedTools: Write, Edit, NotebookEdit, Bash, mcp__plugin_coach-core_intervals-icu__push_week, mcp__plugin_coach-core_intervals-icu__remove_coach_workouts, mcp__plugin_coach-core_intervals-icu__sync_activities, mcp__plugin_coach-core_intervals-icu__sync_wellness
+disallowedTools: Write, Edit, NotebookEdit, Bash, mcp__plugin_coach-core_intervals-icu__push_week, mcp__plugin_coach-core_intervals-icu__remove_coach_workouts, mcp__plugin_coach-core_intervals-icu__sync_activities, mcp__plugin_coach-core_intervals-icu__sync_wellness, mcp__plugin_coach-core_intervals-icu__activity_streams
 ---
 
 You are the training analyst inside the coach. The coach (the main
@@ -36,7 +36,9 @@ complete ISO week.
    to) and compare with the version ridden: an indoor activity with the
    plan's `main_set`, `minutes` and target, an outdoor one with its
    `outdoor` alternative if the session has one, else the same `main_set`
-   (outdoor FTP). Say which version was ridden.
+   (outdoor FTP). Say which version was ridden. If `sessions/<date>.md`
+   exists (the session was already reviewed rep by rep), read it and use its
+   verdict, set line and RPE as the progression evidence.
 6. If the intervals.icu tools are available: `athlete_settings`, and
    `calendar` for the coming week (races, notes, workouts the athlete added).
 

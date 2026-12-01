@@ -12,6 +12,7 @@ the [README quickstart](../README.md#quickstart-claude-code-or-the-claude-deskto
 | `/coach-doctor` | Checks Python, the workspace, profile, intervals.icu, data and the Sunday run, and says how to fix what isn't right. |
 | `/coach-setup` | Creates the workspace, reads your data, confirms your profile and season, plans your first week. |
 | `/coach-week Tue/Wed 1h30, Fri 3h, feeling 3/5` | Reviews last week against its plan, plans next week, saves both, writes workout files. |
+| `/coach-session yesterday's run, RPE 8` | Reviews a completed session against its plan, rep by rep, with feedback; saved for the weekly review. |
 | `/coach-adjust woke up sick` | Re-plans the rest of the week and logs why. |
 | `/coach-status` | Where you are: season, block, countdowns, trends, flags; also as a season page. |
 | `/coach-sunday` | The weekly scheduled run (below): reviews the week and drafts next week, unattended. |

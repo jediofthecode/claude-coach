@@ -19,6 +19,30 @@ Claude.ai files attached).
 
 ## Done 2026-12-01
 
+- **Session review** (coach-core 0.16.0; Patrick: "analyse the day's
+  workout vs the prescribed one and give feedback"; he chose intervals.icu
+  + .fit and a new command). `session-review` skill + `/coach-session`;
+  `/coach` routes "how did today go?" there and offers it when today's
+  session is done without a note. `session_review.py` (workout JSON +
+  per-second streams → per-rep verdict, set fade/HR drift/progression
+  ready, NP/IF/TSS, Friel decoupling, flags); details in skill-map
+  2026-12-01. Streams: new intervals.icu tool `activity_streams` (GET
+  `/activity/{id}/streams.json?types=...`, saved to the local cache
+  `streams/intervals-<id>.json`; the analyst is denied it) or
+  `fit_activity.py --streams` (the reader now keeps HR, cadence, speed,
+  distance per record). Workspace kind `sessions/<date>.md`, read by
+  `training-review` and the analyst as progression evidence.
+  `workout-export` now keeps `<file_name>.json` next to the files: weeks
+  planned before (Patrick's W49) have none, so the skill rebuilds the JSON
+  from the plan row. Not yet checked live: the streams endpoint (the
+  OpenAPI spec wasn't reachable from here; path and stream names from
+  memory of the API, response normalised either way) and a real ride
+  through the whole skill. First real ride (Patrick's W49 Tue Z2, outdoor,
+  .fit via Strava export, 2026-12-01): rep placement and .fit streams work;
+  it exposed that an outdoor ride was compared with the indoor Z2 blocks
+  (fixed: the skill uses the Outdoor column; the script flags it), steady
+  rides judged on NP and time ridden (not "cut short" by coasting),
+  decoupling on pedalling samples only and "indicative" above VI 1.10.
 - **Outdoor Garmin files that wait for the lap button** (coach-core 0.15.0,
   coach-running 0.1.4; Patrick, from a month on JOIN: its Garmin files
   auto-advance every step, useless outside). `workout_export.py --outdoor`
@@ -112,11 +136,11 @@ Claude.ai files attached).
   library, terrain-fitted outdoor rides), `coach-running` (Friel zones,
   road/trail library). Deterministic work is in tested scripts.
 - **Commands (Claude Code)** — `/coach` (entry point), `/coach-setup`,
-  `/coach-week`, `/coach-adjust`, `/coach-status`, `/coach-doctor`, and the
+  `/coach-week`, `/coach-session`, `/coach-adjust`, `/coach-status`, `/coach-doctor`, and the
   unattended `/coach-sunday` (weekly scheduled run) in
   `plugins/coach-core/commands/`.
 - **Coach workspace** — `coach-workspace/scripts/coach_workspace.py`;
-  layout: profile, `plans/`, `reviews/`, `adjustments/`, `drafts/`, `workouts/`,
+  layout: profile, `plans/`, `reviews/`, `adjustments/`, `drafts/`, `sessions/`, `workouts/`,
   `data/`, `activities/`, `wellness/`, `history/`, `pages/` (week pages,
   derived, safe to delete).
 - **Activity store** — `activity_store.py`: one JSON per activity, SQLite
@@ -130,7 +154,7 @@ Claude.ai files attached).
 - **Two MCP servers** (plugin `.mcp.json`), stdlib Python on a shared stdio
   layer (`intervals-icu/scripts/mcp_stdio.py`):
   - `intervals-icu` (`icu_mcp.py`, `icu_client.py`): athlete_settings,
-    sync_activities, sync_wellness, wellness, calendar, push_week,
+    sync_activities, sync_wellness, wellness, calendar, activity_streams, push_week,
     remove_coach_workouts. Live-checked against a real account. Coach events
     are identified by `external_id` `claude-coach:<week>:<file>` + tag (the
     API replaces client uids); the server upserts by external_id itself and
@@ -146,7 +170,7 @@ Claude.ai files attached).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.15.0, coach-cycling 0.3.5, coach-running 0.1.4
+- **Versions** — coach-core 0.16.0, coach-cycling 0.3.5, coach-running 0.1.4
   (Patrick's machine: coach-core 0.14.0 and coach-cycling 0.3.5 until he
   updates).
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
@@ -201,6 +225,9 @@ Roadmap is empty: ask Patrick. Meanwhile, when convenient: work through "Still t
   (`claude plugin marketplace update claude-coach`, then `claude plugin
   update coach-core@claude-coach`, restart); commands and both MCP servers
   work.
+- Session review on a real ride: after updating, `/coach-session` on a
+  done W49 session (`activity_streams` live: endpoint, stream names,
+  Strava-sourced error; rep placement on a real outdoor ride).
 - With real data, not yet: the calendar race lookup (Patrick has no races
   on his intervals.icu calendar); the `/coach-setup` first-week path
   (`training-review` with no earlier plan); a draft week page from a real

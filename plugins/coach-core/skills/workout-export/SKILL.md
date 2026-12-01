@@ -25,7 +25,10 @@ Details and limits of each format: `references/formats.md`.
 
 ## 2. Write the workout JSON
 
-- One JSON per session. Name files `W<week>_<Day>_<Short_name>` via
+- One JSON per session. Keep it next to the rendered files as
+  `<file_name>.json` (in a workspace: `workouts/<week>/`): `session-review`
+  compares the recording with it.
+- Name files `W<week>_<Day>_<Short_name>` via
   `file_name` (e.g. `W49_Tue_Z2_6x10`) so they match the weekly table.
 - Cycling targets: `power_pct` (fraction of FTP). Running targets: `pace`
   (s/km range) or `hr` (bpm range). Open steps have no target.

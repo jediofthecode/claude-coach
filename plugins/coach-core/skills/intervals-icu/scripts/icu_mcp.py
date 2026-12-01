@@ -9,12 +9,13 @@ Environment:
   INTERVALS_ICU_ATHLETE_ID   default "0" = the key's owner
   CLAUDE_COACH_HOME          coach workspace (same rules as coach_workspace.py)
 
-Tools: athlete_settings, sync_activities, sync_wellness, wellness, calendar, push_week,
-remove_coach_workouts. Writes to the calendar only ever touch events the coach
+Tools: athlete_settings, sync_activities, sync_wellness, wellness, calendar, activity_streams,
+push_week, remove_coach_workouts. Writes to the calendar only ever touch events the coach
 created (external_id prefix "claude-coach:"); see icu_client.coach_events_only.
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import sys
@@ -28,13 +29,15 @@ import icu_client as icu  # noqa: E402
 import wellness_store as wst  # noqa: E402
 from mcp_stdio import PROTOCOLS, StdioServer, ToolError  # noqa: E402,F401
 
-SERVER = {"name": "claude-coach-intervals", "version": "0.7.4"}
+SERVER = {"name": "claude-coach-intervals", "version": "0.8.0"}
 INSTRUCTIONS = ("intervals.icu for the claude-coach plugin. Follow the intervals-icu skill: sync "
                 "activities into the coach workspace before reviews, compare athlete_settings with "
                 "athlete.yaml, and push a week's workouts only after the athlete approved that week.")
 
 DATE = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": "YYYY-MM-DD (local)"}
 WEEK = {"type": "string", "pattern": r"^\d{4}-W\d{2}$", "description": "ISO week, e.g. 2026-W49"}
+
+STREAM_TYPES = ["time", "watts", "heartrate", "cadence", "velocity_smooth", "distance"]
 
 TOOLS = [
     {"name": "athlete_settings",
@@ -71,6 +74,17 @@ TOOLS = [
          "category": {"type": "string", "description": "e.g. WORKOUT, NOTE, RACE_A; omit for all"}},
          "required": ["oldest", "newest"], "additionalProperties": False},
      "annotations": {"title": "Calendar", "readOnlyHint": True, "openWorldHint": True}},
+    {"name": "activity_streams",
+     "description": "Fetch one completed activity's per-second streams (power, HR, cadence, speed) and save "
+                    "them to a local file for session-review. Give activity_id, or date (+ sport) to pick the "
+                    "day's activity; several matches are listed to choose from. Returns the file path, not the data.",
+     "inputSchema": {"type": "object", "properties": {
+         "activity_id": {"type": "string", "description": "intervals.icu activity id (activity store source_id)"},
+         "date": DATE,
+         "sport": {"type": "string", "enum": ["cycling", "running"]}},
+         "additionalProperties": False},
+     "annotations": {"title": "Activity streams", "readOnlyHint": False, "destructiveHint": False,
+                     "idempotentHint": True, "openWorldHint": True}},
     {"name": "push_week",
      "description": "Put an approved week's workouts on the intervals.icu calendar from exported files "
                     "(.zwo/.fit/.erg/.mrc in workouts/). One event per session, the other version "
@@ -204,6 +218,48 @@ class Server(StdioServer):
     def calendar(self, args):
         evs = self.client.events(_date(args, "oldest"), _date(args, "newest"), args.get("category"))
         return [icu.event_summary(e) for e in evs or []]
+
+    def activity_streams(self, args):
+        aid = str(args.get("activity_id") or "").strip()
+        info = None
+        if not aid:
+            day = _date(args, "date")
+            acts = [icu.activity_record(a, store.SCHEMA) for a in self.client.activities(day, day) or []]
+            acts = [a for a in acts if a and a["start"][:10] == day
+                    and (not args.get("sport") or a["sport"] == args["sport"])]
+            if not acts:
+                raise ToolError(f"no activity on {day} on intervals.icu"
+                                + (f" for {args['sport']}" if args.get("sport") else "")
+                                + " (activities that came via Strava aren't available over the API)")
+            if len(acts) > 1:
+                return {"choose": [{"activity_id": a["source_id"], "start": a["start"], "type": a["type"],
+                                    "name": a["name"], "minutes": round((a["duration_s"] or 0) / 60)}
+                                   for a in acts]}
+            info, aid = acts[0], acts[0]["source_id"]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", aid):
+            raise ToolError(f"not an intervals.icu activity id: {aid!r}")
+        raw = self.client.activity_streams(aid, STREAM_TYPES) or []
+        got = {s.get("type"): s.get("data") for s in raw if isinstance(s, dict) and s.get("data")}
+        if not got.get("time"):
+            raise ToolError("intervals.icu returned no streams for this activity (Strava-sourced, or a "
+                            "manual entry without a recording?)")
+        out = {"time": got["time"]}
+        for src, dst in (("watts", "watts"), ("heartrate", "heartrate"), ("cadence", "cadence"),
+                         ("velocity_smooth", "velocity"), ("distance", "distance")):
+            if got.get(src):
+                out[dst] = got[src]
+        if info:
+            out.update({"start_local": info["start"], "type": info["type"], "name": info["name"]})
+        folder = (self._cache or store.cache_dir()) / "streams"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"intervals-{aid}.json"
+        path.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+        res = {"file": str(path), "activity_id": aid, "samples": len(out["time"]),
+               "channels": [k for k in out if k in ("watts", "heartrate", "cadence", "velocity", "distance")],
+               "minutes": round((out["time"][-1] - out["time"][0]) / 60)}
+        if info:
+            res.update({"start": info["start"], "type": info["type"], "name": info["name"]})
+        return res
 
     def push_week(self, args):
         week = args.get("week")

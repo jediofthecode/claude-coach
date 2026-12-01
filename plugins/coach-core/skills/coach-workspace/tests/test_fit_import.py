@@ -86,6 +86,26 @@ class DecodeTest(unittest.TestCase):
         self.assertIsNone(s["normalized_power"])
         self.assertEqual(fit.normalized_power([(t * 5, 200) for t in range(200)]), None)  # 5 s recording
 
+    def test_streams_per_second(self):
+        watts = [200] * 30 + [300] * 30
+        data = fb.activity(record_watts=watts)
+        out = fit.streams(data)
+        self.assertEqual(out["time"], list(range(60)))
+        self.assertEqual(out["watts"], watts)
+        self.assertEqual(out["heartrate"], [130] * 60)
+        self.assertNotIn("velocity", out)  # not recorded
+        self.assertEqual((out["type"], out["start_local"]), ("Ride", "2027-01-04T12:01:00"))
+        with self.assertRaises(fit.FitError):
+            fit.streams(data, session=3)
+
+    def test_streams_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "a.fit"
+            f.write_bytes(fb.activity(record_watts=[250] * 90))
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "fit_activity.py"), str(f), "--streams"],
+                               capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(r.stdout)["watts"], [250] * 90)
+
     def test_corrupt_and_truncated(self):
         data = bytearray(fb.activity())
         data[40] ^= 0xFF

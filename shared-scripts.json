@@ -31,5 +31,8 @@
   ],
   "plugins/coach-core/skills/weekly-plan": [
     "plugins/coach-core/skills/training-review/scripts/compliance.py"
+  ],
+  "plugins/coach-core/skills/session-review": [
+    "plugins/coach-core/skills/coach-workspace/scripts/fit_activity.py"
   ]
 }

@@ -30,9 +30,12 @@ flowchart LR
    alternative written under it. On the day, ride it indoors or outdoors:
    for a session with an alternative, tell the coach "riding outside today"
    and it swaps the calendar.
-4. **During the week**, `/coach-adjust` re-plans the remaining days when
+4. **After a session**, `/coach-session` (or `/coach how did today go?`)
+   compares it with the plan rep by rep and gives you feedback; the weekly
+   review uses those notes.
+5. **During the week**, `/coach-adjust` re-plans the remaining days when
    something comes up, without trying to make up lost training.
-5. **Any time**, `/coach-status`: where you are in the season, countdowns,
+6. **Any time**, `/coach-status`: where you are in the season, countdowns,
    trends and flags.
 
 No scheduled run or no intervals.icu? Run `/coach-week` yourself with an
@@ -46,6 +49,13 @@ export in the workspace; the loop is the same.
   retest) or fitness without a number (maintenance or comeback blocks). Each
   week is planned only when you get there, from last week's data and how
   you feel.
+- **Feedback on every session.** Each rep of the day's session is found in
+  your recording (indoors on a timed file, or outdoors with the lap button
+  and uneven rests) and checked against its target: time in band, how long
+  you held it, the last rep against the first (Cusick's rule for moving up
+  a step), rests, HR drift, and aerobic decoupling on long steady rides
+  (Friel). The coach tells you what went well, at most a few things to do
+  differently, and what it means for next time.
 - **Analytics behind every week.** Planned vs done for each session; load
   and block position (when a recovery week is due, load spikes, a hard limit
   on running increases); interval progressions checked against your actual
@@ -122,6 +132,7 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 | `fitness-assessment` | Picks and interprets a test (ramp, 20-min, 2×8, 30-min TT, race result) to set thresholds. |
 | `training-review` | Weekly data review: intervals.icu CSV, `.fit` files or a summary. Block position, load spikes, progressions, what the coach has learned about you. |
 | `weekly-plan` | Next week's plan from the review, your availability and how you feel. |
+| `session-review` | One session against its plan, rep by rep: on target, under, over, cut short; fade from first to last rep, rests, HR drift and decoupling; then feedback and what it means for your next session. |
 | `plan-adjust` | Mid-week changes: illness, less time, missed sessions, weather. |
 | `status-check` | Read-only overview: where you are in the season, countdowns, trends, targets, flags; and the season page. |
 | `workout-export` | Writes `.zwo`, `.erg`, `.mrc` and Garmin `.fit` files from each session, and checks an outdoor alternative gives the same stimulus as the indoor session. |
@@ -130,13 +141,13 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 
 In Claude Code, `coach-core` also brings:
 - **Commands**: `/coach` (the entry point: picks the right one for you),
-  `/coach-setup`, `/coach-week`, `/coach-adjust`, `/coach-status`,
+  `/coach-setup`, `/coach-week`, `/coach-session`, `/coach-adjust`, `/coach-status`,
   `/coach-doctor` (setup check) and the unattended `/coach-sunday`.
 - **`training-analyst` agent**: the coach's own behind-the-scenes step that
   crunches your activities, wellness trends and plan compliance before each
   weekly review. It's read-only: it can't change files or your calendar.
 - **Two local MCP servers** (Python standard library, nothing to install):
-  `intervals-icu` (sync and calendar) and `coach-data` (read-only analysis
+  `intervals-icu` (sync, per-second activity streams and calendar) and `coach-data` (read-only analysis
   of your workspace).
 
 ### `coach-cycling`

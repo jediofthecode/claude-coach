@@ -21,6 +21,8 @@ want. Workspace commands use
      or moved a session, weather, "riding outside today"): `coach-adjust.md`.
      Illness, pain or other symptoms go to `coaching-safety` first, as that
      command says.
+   - How a session went ("how did today go?", "review my ride", "just
+     finished the intervals"): `coach-session.md`.
    - Availability or how they feel for the week to plan, or asking for a
      plan or review: `coach-week.md`.
    - "Where am I?", progress, fitness, countdown questions, "show my
@@ -41,13 +43,15 @@ want. Workspace commands use
      are available, so done sessions show. From the latest revision of this
      week's plan, show **today's session** (indoor and outdoor, or rest)
      and what's left this week, one line per day, and re-render the week
-     page (`weekly-plan`, "Week page") with the latest activities. Then ask how it's going:
+     page (`weekly-plan`, "Week page") with the latest activities. If
+     today's (or yesterday's) planned session is done and has no note in
+     `sessions/`, offer to review it (`coach-session.md`). Then ask how it's going:
      anything that changes the week goes to `coach-adjust.md`. On Friday to
      Sunday, if next week (`week --next`) has no plan or draft, offer to
      plan it now (`coach-week.md`).
 4. If a tool or sync fails along the way, finish what you can and suggest
    `/coach-doctor`.
 5. The shortcuts still work: mention once, at most, that `/coach-week`,
-   `/coach-adjust`, `/coach-status` and `/coach-doctor` go straight there.
+   `/coach-session`, `/coach-adjust`, `/coach-status` and `/coach-doctor` go straight there.
 
 What the athlete said: $ARGUMENTS

@@ -12,7 +12,8 @@ The data assessment step of the weekly loop. Its output feeds `weekly-plan`.
 
 When `coach-workspace` is available: the reviewed week's plan is the latest
 revision in `plans/` (compare against its `Sessions` block), adjustments are
-in `adjustments/`, and activities come from the activity store
+in `adjustments/`, sessions already reviewed one by one (`session-review`)
+are in `sessions/`, and activities come from the activity store
 (`coach-workspace`: import new exports from `data/`, then `csv --since` for
 the window to analyse). Save the review as a new entry in `reviews/`.
 
@@ -70,7 +71,11 @@ For each key session done, update `progressions.<sport>.<family>`:
 `completed` (last rep held about the same power as the first, ~3%) → the next
 session uses the next step; `repeated` → same step; `failed` (couldn't finish
 or power dropped) → same step, and drop one step after a second failure.
-Ask for first- and last-rep power if the data doesn't show it.
+A session note in `sessions/` for that day already has the answer
+(`ready to progress` = completed, `repeat this step` = repeated, a rep not
+done or cut short = failed) and the athlete's RPE: use it. For a key
+session without a note, run `session-review`'s `session_review.py` when the
+recording's streams are available. Otherwise ask for first- and last-rep power.
 
 ## Adaptation (learning how this athlete responds)
 

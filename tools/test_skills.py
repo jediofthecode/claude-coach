@@ -25,7 +25,7 @@ class SaveProfileLineTest(unittest.TestCase):
                 self.assertIn("write-profile", section)
 
     def test_read_only_skills_do_not_ask_to_save(self):
-        for name in ["status-check", "plan-adjust"]:
+        for name in ["status-check", "plan-adjust", "session-review"]:
             with self.subTest(skill=name):
                 self.assertNotIn(SAVE_LINE, (CORE / name / "SKILL.md").read_text(encoding="utf-8"))
 

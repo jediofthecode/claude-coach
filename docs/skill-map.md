@@ -17,6 +17,7 @@ weekly loop               ▼
   training-review ──> weekly-plan ──> cycling-session ──> outdoor-ride (uses terrain)
         ▲                  │      └──────────────────> workout-export (zwo / erg / mrc / fit)
         │                  ▼
+        ├──── session-review (after each session: rep by rep vs the plan, feedback)
         └──── plan-adjust (mid-week: illness, less time, missed session, weather)
 
 any time
@@ -32,6 +33,7 @@ any time
 | training-review | core | weekly data assessment (intervals.icu, CSV, .FIT) | v1 + scripts + tests + `training-analyst` agent |
 | fitness-assessment | core | on-demand tests → thresholds → zones | v1 + script + tests |
 | weekly-plan | core | next week inside current phase | v1 written |
+| session-review | core | one session vs its prescribed workout, rep by rep, and feedback | v1 + script + tests |
 | plan-adjust | core | mid-week changes when life gets in the way | v1 written |
 | status-check | core | read-only overview of season, trends, targets, flags | v1 written |
 | coach-workspace | core | the coach's memory: profile, plans, reviews, adjustments on disk (sync-safe) | v1 + script + tests |
@@ -100,6 +102,7 @@ any time
 - 2026-12-01 — Pages are linked: the week and season pages are given as clickable `file://` markdown links (percent-encoded absolute path), with an offer to open them in the browser.
 - 2026-12-01 — Claude.ai install: Claude.ai takes one skill per skill zip (help centre: "a ZIP file containing your skill folder"), but paid plans can upload a whole plugin (Customize → Plugins → Upload plugin; .zip with `.claude-plugin/plugin.json`, ≤ 200 MB / 5,000 files; chat loads skills, ignores agents, hooks and stdio MCP). So `build.py zip` makes three skills-only plugin bundles (cycling, running, all) plus a Coach Project template; single-skill zips stay for the Free plan. Profile-changing skills end with one save line on Claude.ai (`tools/test_skills.py`).
 - 2026-12-01 — Outdoor Garmin files (Patrick): efforts stay timed so the athlete can't cut a 20' rep to 10'; warm-up, getting back to the start and the way home wait for the lap button; each rest is timed for the planned minimum, then open. Indoor files and Zwift/ERG/MRC stay fully timed. Every rideable-outside session gets an `_outdoor.fit` for Garmin users, not only those with an outdoor alternative.
+- 2026-12-01 — Session review (Patrick; coach-core 0.16.0): `session-review` + `/coach-session` (and `/coach` on "how did today go?") compare one completed session with its workout JSON (now kept next to the rendered files in `workouts/<week>/`). Per-second streams come from intervals.icu (`activity_streams` tool: saved to the local cache, not the workspace; re-fetchable) or the `.fit` file (`fit_activity.py --streams`), so it works on Claude.ai too. `session_review.py` places the work steps in order where the recording matches them best (dynamic programming, at least a quarter of the planned rest between reps; scored by the share of the window that looks like the effort, half smoothed, half raw), so outdoor lap-button rests and pauses work. Verdicts: on target (mean in band ±2%, ±3 bpm), under, over, cut short (<85% held), not done (<30%). Set: fade last vs first rep (>3% = repeat the step, Cusick), HR drift; session: NP/IF/TSS, Friel decoupling for steady sessions ≥60'. Feedback is the coach's; the skill never changes the profile; notes go to `sessions/<date>.md` and `training-review` / the analyst use them as progression evidence.
 - Principle (2026-11-30): Claude is the coach and the user is the athlete; the plugin is not a tool for human coaches.
 
 ## Open questions

@@ -17,6 +17,8 @@ Layout:
                                 (never read as the agreed plan)
   reviews/2026-W49.md          weekly reviews
   adjustments/2026-12-02.md    mid-week changes
+  sessions/2026-12-02.md       a day's session reviewed against its plan (session-review;
+                                a second session that day gets .r2)
   workouts/2026-W49/           exported workout files
   data/                        drop data exports here (intervals.icu CSV, .fit)
   activities/2026/11/*.json    imported activities, one file each (activity_store.py)
@@ -37,7 +39,7 @@ Commands:
   read-profile                             print the profile; its fingerprint goes to stderr
   write-profile FILE --expect FINGERPRINT  replace the profile from FILE ("new" if none yet)
   new-entry KIND [--week 2026-W49 | --date 2026-12-02] FILE
-                                           store FILE as a new entry (plans|reviews|adjustments|drafts)
+                                           store FILE as a new entry (plans|reviews|adjustments|drafts|sessions)
   latest KIND                              print the newest entry of KIND
   week [--date YYYY-MM-DD] [--next]        print an ISO week id
   weekly-run [--date YYYY-MM-DD]           JSON: which week the weekly run reviews and drafts,
@@ -55,8 +57,8 @@ import re
 import sys
 from datetime import date, datetime, timedelta
 
-KINDS = {"plans": "week", "reviews": "week", "adjustments": "date", "drafts": "week"}
-DIRS = ["plans", "reviews", "adjustments", "drafts", "workouts", "data", "history", "activities", "wellness",
+KINDS = {"plans": "week", "reviews": "week", "adjustments": "date", "drafts": "week", "sessions": "date"}
+DIRS = ["plans", "reviews", "adjustments", "drafts", "sessions", "workouts", "data", "history", "activities", "wellness",
         "pages"]
 PROFILE = "athlete.yaml"
 # Names cloud sync tools give to conflicting copies of athlete.yaml
@@ -74,6 +76,7 @@ OneDrive, Dropbox, Google Drive): set CLAUDE_COACH_HOME to that folder.
 
 - athlete.yaml — your profile (keep it private; it's never published)
 - plans/, reviews/, adjustments/ — one dated file per entry, never overwritten
+- sessions/ — how each reviewed session went against its plan
 - drafts/ — next week as proposed by the scheduled weekly run, until you approve it
 - workouts/ — exported workout files per week
 - data/ — drop intervals.icu CSV exports or .fit files here
@@ -202,7 +205,7 @@ def new_entry(root: pathlib.Path, kind: str, key: str, content: str) -> pathlib.
         raise WorkspaceError(f"kind must be one of {sorted(KINDS)}")
     key = _check_week(key) if KINDS[kind] == "week" else _check_date(key)
     folder = root / kind
-    folder.mkdir(exist_ok=True)  # workspaces made before a kind existed (drafts)
+    folder.mkdir(exist_ok=True)  # workspaces made before a kind existed (drafts, sessions)
     path = folder / f"{key}.md"
     n = 2
     while True:

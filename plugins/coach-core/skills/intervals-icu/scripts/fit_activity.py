@@ -4,16 +4,18 @@
 
 Decodes the FIT binary format far enough to pull the per-session summary a
 device writes at the end of a recording (sport, start, timer time, distance,
-HR, power, NP, IF, TSS) plus the file's device identity. Of the
-second-by-second records only timestamp and power are read, to work out NP
-when the device didn't write it (Zwift doesn't).
+HR, power, NP, IF, TSS) plus the file's device identity. The
+second-by-second records (power, HR, cadence, speed, distance) give NP when
+the device didn't write it (Zwift doesn't) and, with --streams, the streams
+session-review compares with the planned workout rep by rep.
 
 Handles: little- and big-endian messages, compressed-timestamp headers,
 developer fields, invalid-value sentinels, chained FIT files, .fit.gz.
 Multi-sport files give one summary per session.
 
-Usage (inspection only; importing goes through activity_store.py):
-  python3 fit_activity.py FILE.fit
+Usage (importing goes through activity_store.py):
+  python3 fit_activity.py FILE.fit                       session summaries
+  python3 fit_activity.py FILE.fit --streams [--session N] > streams.json
 """
 from __future__ import annotations
 
@@ -68,7 +70,9 @@ SESSION_FIELDS = {
 FILE_ID_FIELDS = {0: ("type", None), 1: ("manufacturer", None), 2: ("product", None),
                   3: ("serial_number", None), 4: ("time_created", None)}
 ACTIVITY_FIELDS = {253: ("timestamp", None), 5: ("local_timestamp", None)}
-RECORD_FIELDS = {253: ("timestamp", None), 7: ("power", None)}
+RECORD_FIELDS = {253: ("timestamp", None), 7: ("power", None), 3: ("heart_rate", None),
+                 4: ("cadence", None), 5: ("distance", 100), 6: ("speed", 1000),
+                 73: ("enhanced_speed", 1000)}
 WANTED = {FILE_ID: FILE_ID_FIELDS, RECORD: RECORD_FIELDS, SESSION: SESSION_FIELDS,
           ACTIVITY: ACTIVITY_FIELDS}
 
@@ -262,10 +266,55 @@ def summaries(data: bytes) -> dict:
             "time_created": fid.get("time_created"), "sessions": sessions}
 
 
+def streams(data: bytes, session: int = 0) -> dict:
+    """Second-by-second streams of one session, for analysing a workout rep by rep.
+
+    Returns {"start_utc", "start_local", "sport", "type", "time": [s from start], "watts",
+    "heartrate", "cadence", "velocity" (m/s), "distance" (m)}; a channel the file doesn't
+    record is left out. Samples keep their recorded time, so pauses show as gaps.
+    """
+    info = summaries(data)
+    sess = info["sessions"]
+    if not sess:
+        raise FitError("no session in this FIT file (not an activity?)")
+    if not 0 <= session < len(sess):
+        raise FitError(f"session {session} not in file ({len(sess)} sessions)")
+    s = sess[session]
+    t0 = s["start_time"]
+    end = max(s.get("timestamp") or 0, t0 + int(s.get("total_elapsed_time") or 0))
+    names = {"watts": "power", "heartrate": "heart_rate", "cadence": "cadence",
+             "distance": "distance"}
+    rows = {}
+    for g, r in decode(data):
+        ts = r.get("timestamp")
+        if g != RECORD or ts is None or not t0 <= ts <= end:
+            continue
+        row = rows.setdefault(ts - t0, {})
+        for k, f in names.items():
+            if r.get(f) is not None:
+                row[k] = r[f]
+        v = r.get("enhanced_speed", r.get("speed"))
+        if v is not None:
+            row["velocity"] = v
+    times = sorted(rows)
+    out = {"start_utc": s["start_utc"], "start_local": s["start_local"],
+           "sport": SPORT.get(s.get("sport"), "Workout"), "type": s["type"], "time": times}
+    for k in ("watts", "heartrate", "cadence", "velocity", "distance"):
+        if any(k in rows[t] for t in times):
+            out[k] = [rows[t].get(k) for t in times]
+    return out
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    if not args or args[0].startswith("-"):
         sys.exit(__doc__)
     try:
-        print(json.dumps(summaries(read_bytes(sys.argv[1])), indent=1))
-    except (FitError, OSError) as e:
+        data = read_bytes(args[0])
+        if "--streams" in args:
+            n = int(args[args.index("--session") + 1]) if "--session" in args else 0
+            print(json.dumps(streams(data, n), separators=(",", ":")))
+        else:
+            print(json.dumps(summaries(data), indent=1))
+    except (FitError, OSError, ValueError, IndexError) as e:
         sys.exit(f"error: {e}")

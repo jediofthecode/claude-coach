@@ -70,6 +70,14 @@ class FakeClient:
         return [API_1001, {"id": "21176023373", "start_date_local": "2027-01-05T12:10:49", "source": "STRAVA",
                            "icu_athlete_id": "i1", "_note": "STRAVA activities are not available via the API"}]
 
+    def activity_streams(self, activity_id, types):
+        self.streams_asked = (activity_id, types)
+        if activity_id == "empty":
+            return []
+        return [{"type": "time", "data": [0, 1, 2]}, {"type": "watts", "data": [200, 210, 220]},
+                {"type": "heartrate", "data": [120, 121, 122]}, {"type": "velocity_smooth", "data": [8.0, 8.1, 8.2]},
+                {"type": "cadence", "data": None}]
+
     def wellness(self, oldest, newest=None):
         return [{"id": "2027-01-05", "restingHR": 50, "hrv": 61.2, "sleepSecs": 27000, "ctl": 55.444},
                 {"id": "2027-01-04", "restingHR": 48}]
@@ -253,6 +261,24 @@ class ReadToolsTest(ServerBase):
         rows = st.query(st.open_index(self.root, self.cache))
         self.assertEqual(len(rows), 6)
         self.assertEqual(payload(self.call("sync_activities", oldest="2027-01-01"))["unchanged"], 1)
+
+    def test_activity_streams_by_date_saved_to_cache(self):
+        out = payload(self.call("activity_streams", date="2027-01-04"))
+        self.assertEqual((out["activity_id"], out["samples"]), ("1001", 3))
+        self.assertEqual(out["channels"], ["watts", "heartrate", "velocity"])
+        self.assertTrue(out["file"].startswith(str(self.cache)))
+        saved = json.loads(pathlib.Path(out["file"]).read_text())
+        self.assertEqual((saved["velocity"], saved["type"]), ([8.0, 8.1, 8.2], "Ride"))
+        self.assertNotIn("cadence", saved)
+        self.assertIn("velocity_smooth", self.api.streams_asked[1])
+
+    def test_activity_streams_errors(self):
+        r = self.call("activity_streams", date="2027-01-09")
+        self.assertTrue(r.get("isError"))
+        self.assertTrue(self.call("activity_streams", date="2027-01-04", sport="running").get("isError"))
+        self.assertTrue(self.call("activity_streams", activity_id="empty").get("isError"))
+        self.assertTrue(self.call("activity_streams", activity_id="../x").get("isError"))
+        self.assertTrue(self.call("activity_streams").get("isError"))  # neither id nor date
 
     def test_sync_wellness_stores_days(self):
         out = payload(self.call("sync_wellness", oldest="2027-01-01", newest="2027-01-31"))

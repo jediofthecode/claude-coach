@@ -60,6 +60,26 @@ A review written by the scheduled run has no check-in yet and lists any
 profile changes under **Proposed profile changes** (applied by
 `/coach-week`, never by the scheduled run).
 
+## sessions/<date>.md
+
+One completed session reviewed against its plan (`session-review`). A second
+session the same day gets `.r2`.
+
+```markdown
+# Session 2026-12-01 (2026-W49): SS 3x15, cycling, indoor
+
+Plan: 2026-W49 · sweet_spot step 4 · W49_Tue_SS_3x15
+Verdict: done as written · progression ready
+Athlete: RPE 7, legs fine
+
+<session_review.py markdown: reps table, set line, session line, flags>
+
+Feedback: <what the coach told the athlete, in a few lines>
+```
+
+`training-review` reads the week's session notes: progression evidence
+(`progression ready` / `repeat this step`) and how the athlete felt.
+
 ## adjustments/<date>.md
 
 ```markdown

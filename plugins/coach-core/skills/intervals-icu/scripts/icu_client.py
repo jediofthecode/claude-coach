@@ -120,6 +120,10 @@ class Client:
     def activities(self, oldest: str, newest: str | None = None):
         return self.request("GET", self._a("/activities"), {"oldest": oldest, "newest": newest})
 
+    def activity_streams(self, activity_id: str, types: list[str]):
+        return self.request("GET", f"/activity/{urllib.parse.quote(str(activity_id))}/streams.json",
+                            {"types": ",".join(types)})
+
     def wellness(self, oldest: str, newest: str | None = None):
         return self.request("GET", self._a("/wellness"), {"oldest": oldest, "newest": newest})
 

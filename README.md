@@ -45,8 +45,9 @@ session otherwise, a re-plan when you say what came up.
 
 Once you approve a week it goes on your intervals.icu calendar. Something
 not working? **`/coach-doctor`** checks your setup and tells you how to fix
-it. Prefer shortcuts? `/coach-week`, `/coach-adjust` and `/coach-status` go
-straight there.
+it. After a session, `/coach how did today go?` reviews it rep by rep
+against the plan. Prefer shortcuts? `/coach-week`, `/coach-session`,
+`/coach-adjust` and `/coach-status` go straight there.
 
 Optionally, a **Sunday scheduled run** reviews your week and drafts the next
 one before you check in; setup offers it and does the first run with you.
