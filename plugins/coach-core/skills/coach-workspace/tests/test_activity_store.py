@@ -72,6 +72,23 @@ class ImportTest(Base):
         counts, _, _ = self.import_fixture()  # CSV again: nothing to change
         self.assertEqual(counts["unchanged"], 6)
 
+    def test_data_file_status_judges_by_content(self):
+        data = self.root / "data"
+        shutil.copy(FIX, data / "export.csv")
+        (data / "notes.txt").write_text("hi")
+        (data / "broken.fit").write_bytes(b"not a fit file")
+        s = st.data_file_status(self.root)
+        self.assertEqual(s, {"imported": [], "not_imported": ["export.csv"],
+                             "unreadable": ["broken.fit"], "other": ["notes.txt"]})
+        self.import_fixture()  # same activities, imported from another copy
+        self.assertEqual(st.data_file_status(self.root)["imported"], ["export.csv"])
+        rows = list(csv.reader(FIX.read_text(encoding="utf-8").splitlines()))
+        rows.append(["1007", "Ride", "2027-01-14T12:00:00", "20000", "3600", "New ride",
+                     "130", "190", "63.3", "50", "300", "72", "", ""])
+        with (data / "export.csv").open("w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(rows)
+        self.assertEqual(st.data_file_status(self.root)["not_imported"], ["export.csv"])
+
     def test_needs_workspace(self):
         with self.assertRaises(st.StoreError):
             st.activities_dir(self.root.parent / "nope")

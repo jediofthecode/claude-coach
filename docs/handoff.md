@@ -9,8 +9,8 @@ otherwise, and update this file when you finish or learn something.
 
 Context: on 2026-12-01 we reviewed what makes the plugin hard to set up and
 use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
-`/coach-doctor`, short README, week page, fewer install steps (see "Done
-2026-12-01" below).
+`/coach-doctor`, short README, week page, fewer install steps, small
+fixes (see "Done 2026-12-01" below).
 
 1. **Claude.ai with less copy-paste.** Today 15 skill zips uploaded one at
    a time and a profile the athlete must remember to save.
@@ -27,18 +27,6 @@ use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
    Same rules as `weekly-plan/scripts/week_page.py` (stdlib, no external
    resources, light/dark, phone-first, never published unless asked);
    saved as `pages/season.html`; `/coach-status` and `/coach` render it.
-3. **Small fixes found while testing** (each small, can go with any of the
-   above):
-   - `coach-data` `workspace_overview` lists a CSV in `data/` as "not
-     imported yet" although its activities are stored; `coach_doctor.py`
-     says the opposite. Make them agree (check by content, not mtime).
-   - Intake: when the intervals.icu FTP is higher than the latest tested or
-     working FTP (Patrick's rides carried 308 W vs 288/295), flag it instead
-     of only asking when it was set.
-   - `training_habits.py` finds Zwift only by activity name, and treats any
-     HR as `hr_strap`; both are hints the athlete confirms, but Zwift could
-     also be read from the activity's device/source field when the API
-     gives one.
 
 ## Done 2026-12-01
 
@@ -73,6 +61,16 @@ use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
   `/coach-doctor` checks sport modules against the profile and offers
   Run now for a task that never ran. Not yet tried end to end on a fresh
   machine.
+- **Small fixes** (coach-core 0.11.1): `activity_store.data_file_status`
+  judges files in `data/` by content (every activity already has a
+  record = imported), used by both `workspace_overview` and
+  `coach_doctor.py`, so they agree (Patrick's CSV: all imported).
+  `training_habits.py` reports `ftp_on_rides` (the FTP intervals.icu
+  scored rides with; Patrick's: 308 W vs 295 setting, 288/295 profile)
+  and intake flags a platform or ride FTP above the tested/working one.
+  Zwift is detected from the API's `source`/`device_name` as well as the
+  name. HR still suggests `hr_strap` (an optical watch looks the same in
+  the data; the athlete confirms).
 - intervals.icu missing-key error now explains that the desktop app and
   scheduled tasks don't read `~/.zshrc`.
 
@@ -118,7 +116,7 @@ use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.11.0 (Patrick's machine has 0.10.0 until he updates),
+- **Versions** — coach-core 0.11.1 (Patrick's machine has 0.11.0 until he updates),
   coach-cycling 0.3.4, coach-running 0.1.3.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:

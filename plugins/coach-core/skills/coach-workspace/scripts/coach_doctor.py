@@ -33,6 +33,7 @@ from datetime import date, timedelta
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import activity_store as store  # noqa: E402
 import coach_workspace as ws  # noqa: E402
 import wellness_store as wst  # noqa: E402
 
@@ -206,8 +207,20 @@ def check_workspace(root: pathlib.Path, how: str, today: date) -> list[dict]:
             out.append(check("activities", "ok",
                              f"{st['activities']['count']} activities, newest {latest}"))
     if st["data_files"]:
-        out.append(check("data_folder", "info", f"{len(st['data_files'])} file(s) in data/; imports "
-                         "skip what's already stored"))
+        df = store.data_file_status(root)
+        if df["not_imported"]:
+            out.append(check("data_folder", "info",
+                             f"Not imported yet from data/: {', '.join(df['not_imported'])}",
+                             "Run /coach-week (it imports new exports), or `activity_store.py import-csv` "
+                             "/ `import-fit`; activities already stored are skipped."))
+        elif df["imported"]:
+            out.append(check("data_folder", "ok",
+                             f"{len(df['imported'])} export(s) in data/, all imported"))
+        if df["unreadable"]:
+            out.append(check("data_files_unreadable", "warn",
+                             f"Can't read these files in data/: {', '.join(df['unreadable'])}",
+                             "Re-export them from intervals.icu (activities CSV) or your device (.fit), "
+                             "or remove them."))
 
     last_w = wst.last_day(root)
     out.append(check("wellness", "ok" if last_w else "info",

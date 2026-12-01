@@ -245,6 +245,39 @@ def from_fit(path: pathlib.Path, ftp: float | None = None,
     return records, None
 
 
+def data_file_status(root: pathlib.Path) -> dict:
+    """Which files in data/ still hold activities the store doesn't have, judged by content.
+
+    A file counts as imported when every activity in it has a record in the store, whatever
+    its age or how the activities got there (CSV, .fit or the intervals.icu API, which share
+    record names for the same activity). Returns {"imported", "not_imported", "unreadable",
+    "other"}, each a sorted list of file names; "other" is anything that isn't a CSV or .fit.
+    """
+    out = {"imported": [], "not_imported": [], "unreadable": [], "other": []}
+    data, adir = root / "data", root / "activities"
+    if not data.is_dir():
+        return out
+    for f in sorted(p for p in data.iterdir() if p.is_file() and not p.name.startswith(".")):
+        name = f.name.lower()
+        try:
+            if name.endswith(".csv"):
+                recs = from_csv(str(f))[0]
+            elif name.endswith((".fit", ".fit.gz")):
+                recs, why = from_fit(f)
+                if why:
+                    out["unreadable"].append(f.name)
+                    continue
+            else:
+                out["other"].append(f.name)
+                continue
+        except (StoreError, OSError, UnicodeDecodeError, csv.Error, ValueError):
+            out["unreadable"].append(f.name)
+            continue
+        done = all(record_path(adir, r).exists() for r in recs)
+        out["imported" if done else "not_imported"].append(f.name)
+    return out
+
+
 def _tss(np_, secs, ftp):
     """Coggan TSS = hours x IF^2 x 100, with IF = NP / FTP."""
     return round(secs / 3600 * (np_ / ftp) ** 2 * 100, 1)

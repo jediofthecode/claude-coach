@@ -117,6 +117,27 @@ class HabitsTest(unittest.TestCase):
         self.assertEqual(h["suggested_equipment"]["cycling"]["equipment"], ["hr_strap"])
 
 
+    def test_zwift_from_source_or_device_not_only_name(self):
+        for extra in ({"source": "ZWIFT"}, {"device_name": "Zwift"}):
+            recs = [rec(MON + timedelta(weeks=w, days=1), 60, indoor=True, name="Sweet spot", extra=extra)
+                    for w in range(4)]
+            h = th.habits(recs, until=date(2026, 12, 1), weeks=4)
+            self.assertEqual(h["suggested_equipment"]["cycling"]["platforms"], ["zwift"])
+        recs = [rec(MON + timedelta(weeks=w, days=1), 60, indoor=True, extra={"source": "GARMIN_CONNECT"})
+                for w in range(4)]
+        self.assertEqual(th.habits(recs, date(2026, 12, 1), 4)["suggested_equipment"]["cycling"]["platforms"], [])
+
+    def test_ftp_the_rides_were_scored_with(self):
+        recs = [rec(MON + timedelta(weeks=w, days=5), 120, ftp_setting=f)
+                for w, f in enumerate([288, 308, 308, 295])]
+        recs.append(rec(MON + timedelta(days=3), 45, sport="running", ftp_setting=999))  # not cycling
+        h = th.habits(recs, until=date(2026, 12, 1), weeks=4)
+        self.assertEqual(h["ftp_on_rides"], {"latest_w": 295, "latest_on": "2026-11-28",
+                                             "values_w": [288, 295, 308]})
+        self.assertIn("295 W (latest, 2026-11-28); seen: 288, 295, 308 W", th.to_text(h))
+        self.assertNotIn("ftp_on_rides", th.habits(typical_block(), date(2026, 12, 1), 4))
+
+
 class CliTest(unittest.TestCase):
     def run_cli(self, *args, stdin=None):
         return subprocess.run([sys.executable, str(SCRIPT), *args], input=stdin,

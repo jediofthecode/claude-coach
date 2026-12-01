@@ -18,7 +18,8 @@ Options:
   --format text|json   (default text)
 
 Output: per-sport hours and sessions per week, per-weekday habits, and
-suggestions for `availability`, equipment and platforms, with how confident
+suggestions for `availability`, equipment and platforms, the FTP intervals.icu
+scored the rides with (to compare with the athlete's tested FTP), with how confident
 they are (few weeks of data = low). Hours per week are suggested from load
 weeks (recovery weeks and weeks off left out); a day's cap from its upper
 quartile, to the nearest 15 minutes, so one unusually long ride doesn't set it.
@@ -66,7 +67,7 @@ def records_from_csv(path: str) -> list[dict]:
                         "name": (g("name") or "").strip(),
                         "duration_s": icsv.num(g("moving_time_s")),
                         "avg_power": icsv.num(g("avg_power")), "norm_power": icsv.num(g("norm_power")),
-                        "avg_hr": icsv.num(g("avg_hr"))})
+                        "avg_hr": icsv.num(g("avg_hr")), "ftp_setting": icsv.num(g("ftp"))})
     return out
 
 
@@ -95,6 +96,23 @@ def _p75(values: list[float]) -> float:
 
 def _half(hours: float) -> float:
     return round(hours * 2) / 2
+
+
+def is_zwift(r: dict) -> bool:
+    """Zwift from the activity's source or device (intervals.icu API: `source` ZWIFT,
+    `device_name` Zwift), else from its name (CSV exports carry neither)."""
+    e = r.get("extra") or {}
+    return any("zwift" in str(v or "").lower()
+               for v in (e.get("source"), e.get("device_name"), r.get("name")))
+
+
+def ftp_on_rides(rides: list[tuple[date, dict]]) -> dict | None:
+    """The FTP intervals.icu scored recent rides with: the latest value and every distinct one."""
+    seen = sorted((d, r["ftp_setting"]) for d, r in rides if r.get("ftp_setting"))
+    if not seen:
+        return None
+    return {"latest_w": round(seen[-1][1]), "latest_on": str(seen[-1][0]),
+            "values_w": sorted({round(v) for _, v in seen})}
 
 
 def habits(records: list[dict], until: date, weeks: int = 8) -> dict:
@@ -177,12 +195,15 @@ def habits(records: list[dict], until: date, weeks: int = 8) -> dict:
             eq.append("smart_trainer")
         if any(r.get("avg_hr") for r in cyc):
             eq.append("hr_strap")
-        plat = ["zwift"] if any("zwift" in (r.get("name") or "").lower() for r in cyc) else []
+        plat = ["zwift"] if any(is_zwift(r) for r in cyc) else []
         hints["cycling"] = {"equipment": eq, "platforms": plat}
     if run:
         hints["running"] = {"equipment": ["gps_watch"] if any(not r.get("indoor") for r in run) else [],
                             "platforms": []}
     out["suggested_equipment"] = hints
+    ftp = ftp_on_rides([(d, r) for d, r in rows if r["sport"] == "cycling"])
+    if ftp:
+        out["ftp_on_rides"] = ftp
 
     n = len(active_weeks)
     out["confidence"] = "good" if n >= MIN_WEEKS_CONFIDENT else ("low" if n else "none")
@@ -214,6 +235,10 @@ def to_text(h: dict) -> str:
     for s, v in h["suggested_equipment"].items():
         lines.append(f"Suggested {s} equipment: {', '.join(v['equipment']) or '-'}; "
                      f"platforms: {', '.join(v['platforms']) or '-'}")
+    if "ftp_on_rides" in h:
+        f = h["ftp_on_rides"]
+        lines.append(f"FTP the rides were scored with: {f['latest_w']} W (latest, {f['latest_on']}); "
+                     f"seen: {', '.join(map(str, f['values_w']))} W")
     return "\n".join(lines)
 
 

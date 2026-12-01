@@ -112,7 +112,7 @@ class Server(StdioServer):
         st = ws.status(root)
         out = {"workspace": str(root), "profile": str(root / ws.PROFILE) if st["profile"]["exists"] else None,
                "current_week": st["current_week"], "sync_conflicts": st["sync_conflicts"],
-               "data_files_not_imported_yet": st["data_files"]}
+               "data_files_not_imported_yet": store.data_file_status(root)["not_imported"]}
         for kind in ("plans", "reviews", "adjustments"):
             e = ws.entries(root, kind)
             out[kind] = [str(p) for p in e[-4:]]

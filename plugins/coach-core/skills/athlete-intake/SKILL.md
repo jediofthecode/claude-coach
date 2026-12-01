@@ -70,7 +70,8 @@ python3 scripts/training_habits.py --csv activities.csv
 
 It suggests hours per week, regular training days with their longest
 session, indoor-only days, the cycling/running split and equipment hints
-(power meter, trainer, HR, Zwift).
+(power meter, trainer, HR, Zwift), and the FTP intervals.icu scored the
+rides with (`ftp_on_rides`).
 
 Show what you found in **one short block** and ask the athlete to confirm or
 correct it in a single reply, e.g.:
@@ -89,6 +90,17 @@ Rules:
   based on. Confidence `none` or no source: skip to step 4 and ask.
 - intervals.icu has no test dates: ask roughly when the thresholds were
   last set; "don't know" leaves `*_tested_on` empty and in `gaps`.
+- **FTP mismatch**: compare the `athlete_settings` FTP, the FTP the rides
+  were scored with (`ftp_on_rides`) and the athlete's latest tested or
+  working FTP (profile, or what they tell you). When the platform or ride
+  FTP is **higher** than the tested or working one, flag it in the summary
+  instead of only asking when it was set, e.g. "Your rides were scored
+  with 308 W, but your last test says 288 W: your rides look easier and
+  carry less load than they did." Ask which is current; if the lower one
+  is, tell them to change it in intervals.icu (Settings → the sport's FTP)
+  so load and IF are right from now on. A lower platform FTP is worth a
+  mention too (it overstates load), but rarely matters as much. Rides keep
+  the FTP they were scored with; only new rides change.
 - Never mention body weight from the data. Use an indoor FTP only if the
   platform has one set and the athlete confirms it.
 - Offer thresholds only for the athlete's own sports. intervals.icu fills
