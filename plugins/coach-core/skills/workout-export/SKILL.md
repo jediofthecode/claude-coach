@@ -65,3 +65,13 @@ One line per format they use, only the first time or when it matters:
 - **Garmin**: the file is a standard FIT workout. How to load it depends on
   the device (e.g. copying to the device over USB); point them to their
   device's manual rather than guessing.
+
+## Saving the profile
+
+When this changed `athlete.yaml` (do this last, after everything above):
+- **With a coach workspace**: save it with `write-profile` (`coach-workspace`)
+  and say so in one line. The athlete has nothing to save.
+- **Without one** (Claude.ai, attached `athlete.yaml`): output the whole
+  updated file as one ```yaml block, never just the changed sections, and
+  make this the last line of the reply:
+  ⬇ Save this athlete.yaml; it replaces your old one (in a Coach Project, replace the file there too).

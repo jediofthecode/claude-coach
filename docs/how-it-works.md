@@ -97,7 +97,7 @@ export in the workspace; the loop is the same.
 
 | | Claude Code / Claude desktop app | Claude.ai (web, mobile) |
 |---|---|---|
-| Install | three plugins | skill zips |
+| Install | `coach-core` + your sport plugin(s) | one plugin bundle (or skill zips on Free) + a Coach Project |
 | Memory | workspace folder: profile, plans, reviews, activity and wellness history | you keep `athlete.yaml` and attach it |
 | Data | intervals.icu sync (activities, wellness, settings), CSV or `.fit` in a folder | attach a CSV export or `.fit` files |
 | Analysis | `training-analyst` agent with your whole history | the same scripts on what you attach |

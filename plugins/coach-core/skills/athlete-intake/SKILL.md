@@ -156,15 +156,24 @@ Before writing the profile:
 
 1. A short summary in prose: who, goal, weeks to go, availability, what is
    missing.
-2. The complete profile as a single ```yaml block, ready to save as
-   `athlete.yaml`. Always output the whole file, not a diff.
-3. With a coach workspace: save it there (`write-profile`) and say where.
-   Without one: one line telling the user to keep this file and attach it in
-   future coaching chats.
-4. Next: `season-goals` for the events (quick when step 3 found them), then
+2. The profile, saved as in "Saving the profile" below (without a
+   workspace: the whole file as one ```yaml block, never a diff). On
+   Claude.ai, also say once: keep this file and attach it to future
+   coaching chats, or put it in the files of a "Coach" Project.
+3. Next: `season-goals` for the events (quick when step 3 found them), then
    the first week (`weekly-plan`). Terrain (`local-scouting`) and a test for
    missing thresholds (`fitness-assessment`) can come later: offer them once
    as follow-ups, don't hold up the first week for them.
+
+## Saving the profile
+
+When this changed `athlete.yaml` (do this last, after everything above):
+- **With a coach workspace**: save it with `write-profile` (`coach-workspace`)
+  and say so in one line. The athlete has nothing to save.
+- **Without one** (Claude.ai, attached `athlete.yaml`): output the whole
+  updated file as one ```yaml block, never just the changed sections, and
+  make this the last line of the reply:
+  ⬇ Save this athlete.yaml; it replaces your old one (in a Coach Project, replace the file there too).
 
 ## Safety notes
 

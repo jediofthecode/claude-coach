@@ -72,7 +72,7 @@ one before you check in; setup offers it and does the first run with you.
 
 - [How it works](docs/how-it-works.md): the weekly loop, features and every skill
 - [Claude Code and desktop app guide](docs/claude-code.md): workspace, intervals.icu, the Sunday run, synced folders
-- [Claude.ai guide](docs/claude-ai.md): skill zips, setup and the weekly routine
+- [Claude.ai guide](docs/claude-ai.md): one plugin upload, a Coach Project, setup and the weekly routine
 - [Development](docs/development.md): build, tests and authoring rules
 
 ## License

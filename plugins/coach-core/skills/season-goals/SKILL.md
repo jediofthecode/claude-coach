@@ -149,10 +149,20 @@ or for a newer one); a general goal may need none. Never set a weight target unl
 2. A phase timeline table: phase, start, end, weeks, block pattern, focus,
    events in it.
 3. Calendar warnings from step 2, with the suggested fix.
-4. The updated `goal` and `season` sections of `athlete.yaml` as a ```yaml
-   block (whole sections, not a diff).
+4. The updated `goal` and `season` sections of `athlete.yaml` (whole
+   sections, not a diff), saved as in "Saving the profile" below.
 5. One line: the weekly loop starts with `training-review` on the latest data,
    then `weekly-plan`.
+
+## Saving the profile
+
+When this changed `athlete.yaml` (do this last, after everything above):
+- **With a coach workspace**: save it with `write-profile` (`coach-workspace`)
+  and say so in one line. The athlete has nothing to save.
+- **Without one** (Claude.ai, attached `athlete.yaml`): output the whole
+  updated file as one ```yaml block, never just the changed sections, and
+  make this the last line of the reply:
+  ⬇ Save this athlete.yaml; it replaces your old one (in a Coach Project, replace the file there too).
 
 ## Re-planning
 

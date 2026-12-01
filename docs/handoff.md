@@ -10,20 +10,32 @@ otherwise, and update this file when you finish or learn something.
 Context: on 2026-12-01 we reviewed what makes the plugin hard to set up and
 use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
 `/coach-doctor`, short README, week page, fewer install steps, small
-fixes, season page (see "Done 2026-12-01" below).
+fixes, season page, Claude.ai with less copy-paste (see "Done 2026-12-01"
+below).
 
-1. **Claude.ai with less copy-paste.** Today 15 skill zips uploaded one at
-   a time and a profile the athlete must remember to save.
-   - `build.py zip` to also make 2–3 bundles (core + cycling, core +
-     running, everything) if Claude.ai accepts multi-skill zips; check the
-     current Claude.ai skills upload rules before building.
-   - A "Coach" Project template: instructions + example `athlete.yaml`.
-   - Every skill that changes the profile ends with one clear line: "⬇ Save
-     this athlete.yaml; it replaces your old one."
-   - Update `docs/claude-ai.md`.
+No open items: all six ranked improvements are done. Ask Patrick what's
+next (candidates: "Still to verify" below, a first GitHub release with the
+Claude.ai files attached).
 
 ## Done 2026-12-01
 
+- **Claude.ai with less copy-paste** (coach-core 0.14.0). Checked the
+  rules (help centre + claude.com/docs/plugins, 2026-12-01): a skill zip
+  holds one skill; multi-skill zips aren't documented. Paid plans can
+  upload a whole plugin (Customize → Plugins → Upload plugin, .zip with
+  `.claude-plugin/plugin.json`; chat loads skills, loads commands as
+  skills, ignores agents/hooks/stdio MCP). So `build.py zip` now also
+  writes `dist/claude-ai/coach-{cycling,running,all}-bundle.zip` (skills
+  only, no commands: ours assume a workspace and MCP tools; version =
+  member versions joined with `+`, passes `claude plugin validate`) and
+  `dist/claude-ai/coach-project/` (project instructions from
+  `claude-ai/project-instructions.md` + the example profile). Single-skill
+  zips stay for the Free plan. The seven skills that change the profile
+  have a "Saving the profile" section ending with "⬇ Save this
+  athlete.yaml; it replaces your old one (…)" without a workspace, and
+  `write-profile` with one (`tools/test_skills.py` enforces it). Not yet
+  tried: uploading a bundle to a real Claude.ai account (does a re-upload
+  replace the old version? do 17 skills all show?).
 - **Fast-start setup** (`athlete-intake` step 3, `/coach-setup`): reads
   `athlete_settings`, 8 weeks of activities (`athlete-intake/scripts/
   training_habits.py`: hours from load weeks, day caps from the upper
@@ -123,7 +135,7 @@ fixes, season page (see "Done 2026-12-01" below).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.13.0 (Patrick's machine has 0.12.0 until he updates),
+- **Versions** — coach-core 0.14.0 (Patrick's machine has 0.12.0 until he updates),
   coach-cycling 0.3.5, coach-running 0.1.3.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:
@@ -167,8 +179,7 @@ seconds). Still to check live: the swap itself (`replaces`), and back.
 
 ## Next step
 
-Roadmap item 1 (Claude.ai with less copy-paste). Alongside, when convenient:
-work through "Still to verify" (the first real Sunday run is 2026-12-06).
+Roadmap is empty: ask Patrick. Meanwhile, when convenient: work through "Still to verify" (the first real Sunday run is 2026-12-06).
 
 ## Still to verify (needs an installed plugin or real devices)
 

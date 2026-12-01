@@ -8,6 +8,9 @@ import zipfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import build  # noqa: E402
 
+# The line every skill that changes the profile ends with on Claude.ai (no workspace).
+SAVE_LINE = "⬇ Save this athlete.yaml; it replaces your old one (in a Coach Project, replace the file there too)."
+
 
 def make_repo(tmp: pathlib.Path):
     a = tmp / "plugins/p1/skills/owner"
@@ -59,6 +62,57 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(sorted(z.namelist()), ["user/SKILL.md", "user/scripts/tool.py"])
         with zipfile.ZipFile(self.tmp / "dist/owner.zip") as z:
             self.assertNotIn("owner/tests/test_tool.py", z.namelist())
+
+    def add_plugin_manifests(self):
+        for name, version in (("p1", "1.2.0"), ("p2", "0.3.1")):
+            d = self.tmp / "plugins" / name / ".claude-plugin"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "plugin.json").write_text(json.dumps(
+                {"name": name, "version": version, "author": {"name": "A"}, "license": "MIT"}))
+        (self.tmp / "plugins/p1/commands").mkdir()
+        (self.tmp / "plugins/p1/commands/cmd.md").write_text("# command\n")
+        (self.tmp / "plugins/p1/.mcp.json").write_text("{}")
+
+    def test_bundle_is_a_plugin_with_only_skills(self):
+        build.sync(self.tmp)
+        self.add_plugin_manifests()
+        made = build.zip_bundles(self.tmp, self.tmp / "dist", {"both": ("Both", "Desc.", ["p1", "p2"])})
+        self.assertEqual([p.name for p in made], ["both.zip"])
+        with zipfile.ZipFile(made[0]) as z:
+            names = set(z.namelist())
+            manifest = json.loads(z.read(".claude-plugin/plugin.json"))
+        self.assertEqual(names, {".claude-plugin/plugin.json", "README.md",
+                                 "skills/owner/SKILL.md", "skills/owner/scripts/tool.py",
+                                 "skills/user/SKILL.md", "skills/user/scripts/tool.py"})
+        self.assertEqual(manifest["name"], "both")
+        self.assertEqual(manifest["version"], "1.2.0+0.3.1")
+        self.assertEqual(manifest["displayName"], "Both")
+
+    def test_bundle_refuses_duplicate_skill_names(self):
+        self.add_plugin_manifests()
+        dup = self.tmp / "plugins/p2/skills/owner"
+        dup.mkdir(parents=True)
+        (dup / "SKILL.md").write_text("---\nname: owner\n---\n")
+        with self.assertRaises(SystemExit):
+            build.zip_bundles(self.tmp, self.tmp / "dist", {"both": ("Both", "Desc.", ["p1", "p2"])})
+
+    def test_real_bundles_cover_every_skill(self):
+        root = pathlib.Path(build.__file__).resolve().parent
+        everything = {p.parent.name for p in root.glob("plugins/*/skills/*/SKILL.md")}
+        biggest = max(build.BUNDLES.values(), key=lambda b: len(b[2]))[2]
+        in_biggest = {p.parent.name for pl in biggest for p in (root / "plugins" / pl / "skills").glob("*/SKILL.md")}
+        self.assertEqual(in_biggest, everything)
+        for name, (_, _, plugins) in build.BUNDLES.items():
+            self.assertEqual(plugins[0], "coach-core", name)
+            for pl in plugins:
+                self.assertTrue((root / "plugins" / pl / ".claude-plugin/plugin.json").exists(), pl)
+
+    def test_project_template(self):
+        root = pathlib.Path(build.__file__).resolve().parent
+        made = build.write_project(root, self.tmp / "project")
+        self.assertEqual(sorted(p.name for p in made), ["athlete.example.yaml", "project-instructions.md"])
+        text = (self.tmp / "project/project-instructions.md").read_text()
+        self.assertIn(SAVE_LINE, text)
 
     def test_bad_manifest_entries(self):
         (self.tmp / "shared-scripts.json").write_text(json.dumps({"plugins/p2/skills/nope": []}))

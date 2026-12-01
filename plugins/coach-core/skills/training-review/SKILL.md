@@ -90,8 +90,19 @@ disagreement instead.
 
 ## Output
 - Review summary (prose + small table).
-- Updated `working_threshold` values in `athlete.yaml` if changed, with reason.
+- Updated `working_threshold` values in `athlete.yaml` if changed, with
+  reason, saved as in "Saving the profile" below.
 - Handoff notes for `weekly-plan`.
+
+## Saving the profile
+
+When this changed `athlete.yaml` (do this last, after everything above):
+- **With a coach workspace**: save it with `write-profile` (`coach-workspace`)
+  and say so in one line. The athlete has nothing to save.
+- **Without one** (Claude.ai, attached `athlete.yaml`): output the whole
+  updated file as one ```yaml block, never just the changed sections, and
+  make this the last line of the reply:
+  ⬇ Save this athlete.yaml; it replaces your old one (in a Coach Project, replace the file there too).
 
 ## Open questions
 - Which load metric to standardise on (TSS-like load from intervals.icu vs computed)?
