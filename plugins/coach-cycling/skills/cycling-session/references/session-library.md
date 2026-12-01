@@ -1,8 +1,12 @@
 # Cycling session library
 
-% are of FTP. "Rest" is easy spinning (Z1). Every key session has a warm-up
-(10–15', building, with 2–3 short openers before threshold/VO2 work) and a
-cool-down (10'). Progression rule for all families: advance a step only when
+% are of FTP. "Rest" is easy spinning (Z1). Sessions with work at tempo or
+above have a warm-up (10–15', building, with 2–3 short openers before
+threshold/VO2 work) and a cool-down (10'). **Endurance and recovery rides
+have no separate warm-up or cool-down**: they start straight in Z2, the
+first 5–10' at the low end (~56–65%) while the legs come round, and may end
+with a few easy minutes. A ramp warm-up only costs Z2 time there (general
+practice). Progression rule for all families: advance a step only when
 the last interval holds about the same power as the first (Cusick).
 
 ## Endurance (Z2)
@@ -10,7 +14,8 @@ the last interval holds about the same power as the first (Cusick).
   Z3. Progress duration by ~15–30' per load week within availability, toward
   the A race's expected duration. *General practice.*
 - **Z2 blocks (indoor)** — Z2 broken into 10' at ~70–75% / 1' at ~50–55%,
-  optional cadence changes. Same purpose as a steady Z2 ride.
+  optional cadence changes; the first block at ~60–65% instead of a
+  warm-up. Same purpose as a steady Z2 ride.
 - **Recovery spin** — 30–60' under 55%.
 
 ## Tempo (76–90%)

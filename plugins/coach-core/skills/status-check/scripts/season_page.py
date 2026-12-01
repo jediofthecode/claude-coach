@@ -18,7 +18,8 @@ Usage:
   python3 season_page.py --season SEASON.json [--weeks SUMMARY.json]
                          [--today YYYY-MM-DD] [--out PAGE.html]
 
-  --season  JSON object: the profile's `season` (`events`, `phases`) and, from the
+  --season  JSON object: the profile's `season` (`events`, `phases`), optionally its
+            `goal` (shown when there's no A race ahead) and, from the
             status check, optional `headline` (one or two sentences), `targets`
             (list of {"metric", "current", "target", "by", "on_track"}) and
             `flags` (list of short strings). Without `targets`, the current
@@ -38,7 +39,7 @@ import pathlib
 import sys
 from datetime import date, timedelta
 
-PHASES = ("base", "build", "peak", "taper", "transition")
+PHASES = ("base", "build", "peak", "taper", "transition", "maintenance")
 PRIORITY_ORDER = {"A": 0, "B": 1, "C": 2}
 
 
@@ -102,6 +103,7 @@ def build(season: dict, summary: dict | None, today: date) -> dict:
             "phases_left_to_a": phases_left, "first": first, "last": last,
             "season_weeks": (done_weeks, total_weeks), "headline": season.get("headline"),
             "targets": targets or [], "flags": season.get("flags") or [],
+            "goal": season.get("goal") if isinstance(season.get("goal"), dict) else None,
             "weeks": _weeks(summary), "summary": summary or {}}
 
 
@@ -267,11 +269,11 @@ CSS = """
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--muted:#5d6670;--line:#e2e6ea;--accent:#2f6fde;
 --accent-soft:#dde8fb;--done:#1f8a4c;--done-soft:#dcf2e5;--warn:#b45309;--warn-soft:#fdecd3;
 --miss:#b42318;--miss-soft:#fde2df;--key:#7c3aed;--key-soft:#ede5fd;
---rec:#b9cdf3;--base:#7aa7ef;--build:#e8a25a;--peak:#a07ae8;--taper:#4cb782;--transition:#b8c0c8}
+--rec:#b9cdf3;--base:#7aa7ef;--build:#e8a25a;--peak:#a07ae8;--taper:#4cb782;--transition:#b8c0c8;--maintenance:#5bb3c4}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#181c22;--ink:#e8ebef;--muted:#9aa4af;
 --line:#2a3038;--accent:#6b9cf0;--accent-soft:#1d2a40;--done:#4cc282;--done-soft:#163324;--warn:#f0a44b;
 --warn-soft:#3a2810;--miss:#f07b70;--miss-soft:#3d1a17;--key:#b394f5;--key-soft:#2a2140;
---rec:#3b5482;--base:#4f7fcf;--build:#c47f37;--peak:#8461cc;--taper:#36996a;--transition:#4a525c}}
+--rec:#3b5482;--base:#4f7fcf;--build:#c47f37;--peak:#8461cc;--taper:#36996a;--transition:#4a525c;--maintenance:#3a8d9c}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,
 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -287,6 +289,7 @@ color:var(--muted);margin:24px 0 8px}
 .tl{overflow-x:auto;margin:0 -4px}.timeline{width:100%;min-width:600px;height:auto;display:block}
 .ph-base{fill:var(--base);background:var(--base)}.ph-build{fill:var(--build);background:var(--build)}
 .ph-peak{fill:var(--peak);background:var(--peak)}.ph-taper{fill:var(--taper);background:var(--taper)}
+.ph-maintenance{fill:var(--maintenance);background:var(--maintenance)}
 .ph-transition,.ph-other{fill:var(--transition);background:var(--transition)}
 .timeline .phl{fill:#fff;font-size:18px;font-weight:600}
 .timeline .constraint{fill:var(--line)}
@@ -340,6 +343,11 @@ def render(m: dict) -> str:
         a = m["next_a"]
         stats.append(f'<div class="stat"><b>{(a["date"] - today).days // 7} weeks</b>'
                      f'<span>to {esc(a.get("name"))}</span></div>')
+    elif m["goal"]:
+        g = m["goal"]
+        by = _date(g.get("date"))
+        stats.append(f'<div class="stat"><b>{esc(g.get("description") or "Goal")}</b>'
+                     f'<span>{"by " + format(by, "%d %b %Y") if by else "goal"}</span></div>')
     done, total = m["season_weeks"]
     stats.append(f'<div class="stat"><b>{done} / {total}</b><span>season weeks</span></div>')
     headline = f'<p class="headline">{esc(m["headline"])}</p>' if m["headline"] else ""

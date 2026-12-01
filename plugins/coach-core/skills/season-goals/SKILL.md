@@ -1,6 +1,6 @@
 ---
 name: season-goals
-description: Set the athlete's season: A/B/C races and other events, the training phases between them, and target metrics. Use after intake, when an event is added, moved or dropped, or when the season needs re-planning.
+description: Set the athlete's goal and periodise around it: an event, a target like FTP, or staying fit through winter. Use after intake, when goals or events change, or to re-plan.
 ---
 
 # season-goals
@@ -9,12 +9,36 @@ Builds the periodised frame the weekly loop works inside. It is a frame, not a
 fixed plan: `weekly-plan` plans one week at a time, and the frame is reshaped
 as the athlete's `adaptation` profile learns how they respond to training.
 
+**The athlete decides the goal and how far ahead to plan.** A season does not
+have to be a full year of races: "a winter plan to stay in shape", "raise my
+FTP", "get back into it after a break" or "ride 200 km in one go" are all
+goals the coach periodises around. Never push for events or a season-long
+calendar the athlete didn't ask for; offer to add them later.
+
 Read `athlete.yaml` first. If `health.cleared_by_doctor` is not `true`, build
 the calendar but do not set training targets; say why.
 
-## 1. Collect events
+## 0. Start from the goal
 
-For each event get: name, date, sport, distance/elevation, and a target if
+Ask, in their words, what they want from this period, and for how long
+(only if they haven't said). Then file it as one `goal.type`:
+
+- **event**: a race or big ride on a date (step 1).
+- **performance**: improve an ability, with or without a date: FTP or
+  threshold pace, W/kg, climbing, sprint, a time on a known climb or course.
+- **general**: fitness without a number: stay in shape over winter, build
+  consistency, come back after a break, enjoy riding more.
+
+Set the **horizon**: the end date of the last phase. Event goals end at the
+event (plus a transition). Without an event, use what the athlete said
+("until March"), else 8–12 weeks, then review and set the next goal. A
+performance goal with no date ends in a test. Several goals can stack (a
+winter maintenance block now, a spring event added later): plan the first,
+leave room for the next.
+
+## 1. Collect events (if any)
+
+Only the events the athlete has or wants; none is fine. For each event get: name, date, sport, distance/elevation, and a target if
 there is one (finish time, placing, "enjoy it"). Then ask the priority:
 
 - **A** — the races the season is built around. Full taper and peak.
@@ -35,7 +59,12 @@ Warn, don't block:
   plan build → peak only and say so.
 - **Constraints** (travel, illness, no-bike weeks) landing inside a peak or taper.
 
-## 3. Build phases backwards from each A race
+## 3. Build the phases
+
+Periodise around the goal type. Every plan uses load/recovery **blocks**
+(below); what changes is the order of phases and what each block trains.
+
+### Event goal: backwards from each A race
 
 Work backwards from the A race date:
 
@@ -47,12 +76,41 @@ Work backwards from the A race date:
 | Base | remaining time | aerobic volume, strength |
 | Transition | 1–2 weeks after an A race | recovery, unstructured |
 
-Inside base, build and peak, use load/recovery **blocks**. The block pattern
+### Performance goal (no event): forwards, ending in a test
+
+- If the aerobic base is thin (little Z2 volume in the last 8 weeks, or back
+  from a break): a short **base** first (3–6 weeks).
+- Then **build** blocks aimed at the ability, progressing within and across
+  blocks (`focus` on the phase), e.g. FTP: sweet spot → threshold → VO2max
+  (Coggan, Allen; Rønnestad for VO2max intervals); threshold pace: tempo →
+  threshold → VO2max (Daniels); climbing: long sweet spot/threshold climbs
+  and low-cadence work.
+- Retest at the end of every 1–2 blocks, in the recovery week
+  (`fitness-assessment`), and set the next block from the result. No peak
+  or taper: a short freshen-up (2–4 easier days) before the final test is
+  enough.
+
+### General goal: maintenance or comeback
+
+- **Maintenance** ("stay in shape over winter"): `maintenance` phases in
+  blocks (3+1, or 2+1 when time is short), mostly Z2 with one quality
+  session a week to hold the top end (sweet spot or short VO2max), and
+  room to move sessions around. Volume follows the athlete's time, not a
+  ramp; no tests needed unless they want one.
+- **Comeback** (after a break, illness or a busy period): `base` starting at
+  60–70% of their usual load, building no faster than `coaching-safety`
+  allows, intensity reintroduced after 2–3 weeks.
+- **Consistency / enjoyment**: like maintenance, sessions they like, a
+  target in sessions per week rather than load.
+
+### Blocks
+
+Inside every phase except taper and transition, use load/recovery **blocks**. The block pattern
 and taper lengths come from `adaptation` (see below); with no data, use the
 defaults: blocks of **3 load weeks + 1 recovery week**, A-race taper 10–14
 days, B-race taper **3–5 days**.
 
-Between two A races: transition → short rebuild → second peak. Fit as many
+Between two A races (event goals): transition → short rebuild → second peak. Fit as many
 3+1 blocks as the gap allows and say how many that is.
 
 Place B races on the last day of a load week where possible, so the taper eats
@@ -79,20 +137,27 @@ race); store per-phase splits on the phase (`sport_split`) when they differ.
 ## 6. Targets
 
 Per phase, set at most two measurable targets where useful (e.g. FTP or
-threshold pace, W/kg, long-ride duration). Base them on the working threshold
-and the event demands. Never set a weight target unless the athlete asks.
+threshold pace, W/kg, long-ride duration, sessions per week). Base them on
+the working threshold and the goal: a performance goal's own number (e.g.
+"FTP 300 W by 14 Mar"), realistic for the time (as general practice, a few
+percent of FTP per 8–12-week build for a trained athlete; more after a break
+or for a newer one); a general goal may need none. Never set a weight target unless the athlete asks.
 
 ## Output
 
-1. A phase timeline table: phase, start, end, weeks, block pattern, events in it.
-2. Calendar warnings from step 2, with the suggested fix.
-3. The updated `season` section of `athlete.yaml` as a ```yaml block (whole
-   section, not a diff).
-4. One line: the weekly loop starts with `training-review` on the latest data,
+1. The goal in one line, and the horizon (when it ends or is reviewed).
+2. A phase timeline table: phase, start, end, weeks, block pattern, focus,
+   events in it.
+3. Calendar warnings from step 2, with the suggested fix.
+4. The updated `goal` and `season` sections of `athlete.yaml` as a ```yaml
+   block (whole sections, not a diff).
+5. One line: the weekly loop starts with `training-review` on the latest data,
    then `weekly-plan`.
 
 ## Re-planning
 
 When an event is added, moved or dropped, or a constraint appears: keep
 completed phases as they were, rebuild only from the current week forward,
-and say what changed.
+and say what changed. When the horizon is reached (or a performance goal's
+test is done), review it with the athlete and ask what's next: the same
+goal again, a new one, or an event.

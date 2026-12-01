@@ -39,7 +39,8 @@ update. Until they answer, break it up (section 5).
 ## 2. Place the week
 
 From `season` and `adaptation.block_pattern`, work out:
-- the phase (base / build / peak / taper / transition);
+- the phase (base / build / peak / taper / transition / maintenance) and
+  its `focus`, if set;
 - the week in the block (e.g. load 2 of 3, or recovery);
 - events this week (B-race taper, C race replacing a hard session).
 
@@ -72,8 +73,11 @@ combined load; running time also has its own hard limit
 - At most 2–3 key (hard) sessions; no two on consecutive days unless that is
   the athlete's established pattern.
 - Long session on the day with the most time.
-- Session content comes from the phase: base = aerobic volume + some tempo /
-  sweet spot; build = threshold and VO2; peak = race-specific efforts.
+- Session content comes from the phase and its `focus`: base = aerobic
+  volume + some tempo / sweet spot; build = threshold and VO2, or what the
+  focus names (e.g. FTP: sweet spot → threshold → VO2max across blocks);
+  peak = race-specific efforts; maintenance = mostly Z2 with one quality
+  session (`season-goals` section 3).
 - Fit every session into that day's minutes. Drop the lowest-priority session
   before shortening a key one.
 - Hand each session to the sport module for the details:
@@ -193,8 +197,13 @@ python3 scripts/week_page.py --plan <plans/2026-W49.md> \
 - `--events`: the profile's `season.events` as a JSON list of `name`,
   `date`, `priority` (write it to a temporary file).
 - With a coach workspace, write to `pages/<week>.html` in it (re-rendering
-  overwrites it) and give the athlete the path; open it or show it where
-  the app can display files. Without one (Claude.ai), write it to a file and
+  overwrites it) and **link it** so the athlete can open it with one click:
+  a markdown link to its absolute path as a `file://` URL, spaces and other
+  special characters percent-encoded, e.g.
+  `[Open your week](file:///Users/pat/Library/Mobile%20Documents/com~apple~CloudDocs/claude-coach/pages/2026-W49.html)`.
+  Show the link, not only the path; in Claude Code, also offer to open it in
+  their browser (`open` on macOS, `xdg-open` on Linux, `start` on Windows).
+  Without a workspace (Claude.ai), write it to a file and
   give it to the athlete as a downloadable or viewable file.
 - The page is a self-contained file: nothing is loaded from or sent to
   anywhere. Never publish it to a hosted or shared page unless the athlete

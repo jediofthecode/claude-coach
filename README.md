@@ -1,7 +1,8 @@
 # claude-coach
 
-**Claude as your cycling and running coach.** You set the goal; the coach
-builds a periodised season around your events, then plans **one week at a
+**Claude as your cycling and running coach.** You set the goal (a race,
+a higher FTP, or just staying fit through winter); the coach periodises
+around it, then plans **one week at a
 time** from what you actually did, how your body is responding and how much
 time you have. Life gets in the way mid-week? It re-plans the rest.
 
@@ -52,8 +53,10 @@ one before you check in; setup offers it and does the first run with you.
 
 ## What makes it different
 
-- **Season frame, weekly detail**: base → build → peak → taper around your
-  A/B/C events, each week planned only when you get there.
+- **Season frame, weekly detail**: phases and recovery weeks built around
+  your goal (base → build → peak → taper for a race, build blocks ending in
+  a test for an FTP goal, maintenance blocks for winter), each week planned
+  only when you get there.
 - **Analytics, not guesses**: planned vs done, load and recovery weeks, interval
   progressions, HRV and resting HR against your own baseline, all from
   tested scripts.

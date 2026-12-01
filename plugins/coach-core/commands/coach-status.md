@@ -17,7 +17,8 @@ Give the athlete a status check. Workspace commands use
 3. If `status` shows a draft for a week that has no plan yet, tell the
    athlete next week is drafted and waiting for `/coach-week`.
 4. Render the season page (`status-check`, "Season page") to
-   `pages/season.html` and point the athlete to it.
+   `pages/season.html` and link it (a clickable `file://` link, as the
+   skill says), and this week's page too if it exists.
 5. Read-only: don't change the profile or save entries. Re-rendering the
    season page and this week's page (`weekly-plan`, "Week page") is fine:
    they're derived, not entries.

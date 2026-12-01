@@ -71,6 +71,13 @@ fixes, season page (see "Done 2026-12-01" below).
   `targets`, `flags`, and `intervals_csv.py --format json`. Checked on
   Patrick's season (light/dark, phone/desktop) from hand-written JSON; not
   yet rendered by a real `/coach-status` run.
+- **Patrick's small improvements** (coach-core 0.13.0, coach-cycling
+  0.3.5): pages are linked as clickable `file://` links; `season-goals`
+  starts from an open goal (event, performance like FTP, or general such as
+  winter maintenance) with a `maintenance` phase and a phase `focus`; Z2
+  and recovery rides have no ramp warm-up. Patrick's existing W49 workout
+  files still have the old warm-ups (regenerate with `/coach-week` or on
+  the next plan).
 - intervals.icu missing-key error now explains that the desktop app and
   scheduled tasks don't read `~/.zshrc`.
 
@@ -116,8 +123,8 @@ fixes, season page (see "Done 2026-12-01" below).
   intervals.icu tools; a test fails if a write tool is ever allowed.
   Scripts: `compliance.py` (planned vs done), `wellness_trends.py` (7-day vs
   60-day baseline, ±0.5 SD, Plews et al.).
-- **Versions** — coach-core 0.12.0 (Patrick's machine has 0.11.1 until he updates),
-  coach-cycling 0.3.4, coach-running 0.1.3.
+- **Versions** — coach-core 0.13.0 (Patrick's machine has 0.12.0 until he updates),
+  coach-cycling 0.3.5, coach-running 0.1.3.
 - **Build** — `build.py sync|check|zip`; shared scripts are declared in
   `shared-scripts.json` and copied as GENERATED files. Before every commit:
   `python3 build.py check`, all tests (`docs/development.md`), and

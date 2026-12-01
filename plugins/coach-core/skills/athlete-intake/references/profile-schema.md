@@ -21,9 +21,9 @@ health:
   cleared_by_doctor: true           # gate for every prescribing skill
 
 goal:
-  type: event                       # event | performance | general
-  description: "Gran fondo 120 km / 2000 m"
-  date: 2027-06-13                  # required when type is event
+  type: event                       # event | performance | general (season-goals, step 0)
+  description: "Gran fondo 120 km / 2000 m"   # or e.g. "FTP to 300 W", "stay fit through winter"
+  date: 2027-06-13                  # required for event; optional target/review date otherwise
   sport: cycling
 
 sports:
@@ -78,10 +78,11 @@ season:                             # written by season-goals
       priority: A                   # A | B | C | constraint
       target: "under 4h30"
   phases:
-    - name: base                    # base | build | peak | taper | transition
+    - name: base                    # base | build | peak | taper | transition | maintenance
       start: 2026-12-07
       end: 2027-02-28
       block_pattern: "3+1"          # from adaptation.block_pattern
+      focus: "aerobic volume"       # (opt) what the blocks train, e.g. "FTP: sweet spot -> threshold"
 
 adaptation:                         # learned over time; written by training-review
   # each setting: value, source (default | data | athlete), evidence, updated_on

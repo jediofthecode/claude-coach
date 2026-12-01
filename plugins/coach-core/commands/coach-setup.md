@@ -42,8 +42,9 @@ commands use
 4. Follow `athlete-intake` (it shows the `coaching-safety` disclaimer and
    asks about doctor clearance first, then its fast start confirms what the
    data shows). Save the profile with `write-profile`.
-5. Follow `season-goals` for their events (races found on the calendar
-   come pre-filled) and save again.
+5. Follow `season-goals` for their goal, which may be an event, a target
+   such as FTP, or just staying fit (races found on the calendar come
+   pre-filled as suggestions) and save again.
 6. Offer the first week now. If a sport plugin installed in step 3 hasn't
    loaded yet (no restart since), the profile and season are saved: ask
    them to restart and run `/coach`, which plans the first week. If yes, continue exactly as `/coach-week` from

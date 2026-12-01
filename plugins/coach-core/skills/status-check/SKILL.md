@@ -91,7 +91,7 @@ python3 scripts/season_page.py --season <season.json> --weeks <weeks.json> --out
 ```
 
 - `--season`: a JSON object (write it to a temporary file) with the
-  profile's `season.events` and `season.phases` as they are, plus what this
+  profile's `season.events`, `season.phases` and `goal` as they are, plus what this
   check worked out: `headline` (the Output headline), `targets` (the
   Fitness & targets rows as `metric`, `current`, `target`, `by`,
   `on_track`) and `flags` (one short line each). Leave a key out rather
@@ -99,8 +99,13 @@ python3 scripts/season_page.py --season <season.json> --weeks <weeks.json> --out
 - `--weeks`: the same `intervals_csv.py` JSON as step 1 (12 weeks, or the
   season so far for a longer view); leave out when there's no data.
 - With a coach workspace, write to `pages/season.html` in it (re-rendering
-  overwrites it) and give the athlete the path; open it or show it where
-  the app can display files. Without one (Claude.ai), write it to a file and
+  overwrites it) and **link it** so the athlete can open it with one click:
+  a markdown link to its absolute path as a `file://` URL, spaces and other
+  special characters percent-encoded, e.g.
+  `[Open your season](file:///Users/pat/Library/Mobile%20Documents/com~apple~CloudDocs/claude-coach/pages/season.html)`.
+  Show the link, not only the path; in Claude Code, also offer to open it in
+  their browser (`open` on macOS, `xdg-open` on Linux, `start` on Windows).
+  Without a workspace (Claude.ai), write it to a file and
   give it to the athlete as a downloadable or viewable file.
 - Self-contained: nothing is loaded from or sent to anywhere. Never publish
   it to a hosted or shared page unless the athlete asks: it holds their

@@ -67,6 +67,17 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(m["next_phase"]["kind"], "build")
         self.assertEqual(m["targets"], [{"metric": "FTP", "current": 280}])
 
+    def test_goal_without_events(self):
+        season = {"goal": {"type": "general", "description": "Stay fit through winter", "date": "2027-02-28"},
+                  "phases": [{"name": "maintenance", "start": "2026-11-30", "end": "2027-02-28",
+                              "block_pattern": "2+1"}]}
+        m = sp.build(season, None, TODAY)
+        self.assertIsNone(m["next_a"])
+        p = sp.render(m)
+        self.assertIn("<b>Stay fit through winter</b><span>by 28 Feb 2027</span>", p)
+        self.assertIn('class="ph ph-maintenance"', p)
+        self.assertIn("No events ahead.", p)
+
     def test_needs_dates(self):
         with self.assertRaises(sp.PageError):
             sp.build({"phases": [{"name": "base"}], "events": [{"name": "x"}]}, None, TODAY)

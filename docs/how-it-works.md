@@ -40,9 +40,12 @@ export in the workspace; the loop is the same.
 
 ## What it does
 
-- **Season frame, weekly detail.** A periodised season (base → build → peak →
-  taper) around your A/B/C events, but each week is planned only when you get
-  there, from last week's data and how you feel.
+- **Season frame, weekly detail.** Periodised around the goal you choose, for
+  as long as you choose: a race (base → build → peak → taper around your
+  A/B/C events), a performance target such as FTP (build blocks ending in a
+  retest) or fitness without a number (maintenance or comeback blocks). Each
+  week is planned only when you get there, from last week's data and how
+  you feel.
 - **Analytics behind every week.** Planned vs done for each session; load
   and block position (when a recovery week is due, load spikes, a hard limit
   on running increases); interval progressions checked against your actual
@@ -111,7 +114,7 @@ Three plugins. Install `coach-core` plus the sport(s) you do.
 |---|---|
 | `coaching-safety` | Disclaimer, doctor clearance, load limits, illness and red-flag rules. Used by every skill that prescribes training. |
 | `athlete-intake` | Builds your profile (`athlete.yaml`), reading what it can from your data first: sports, goals, availability, metrics, equipment, preferences. |
-| `season-goals` | A/B/C events and the phases between them; checks for calendar clashes; multi-sport time split. |
+| `season-goals` | Your goal (event, performance target or general fitness) and the phases that serve it; A/B/C events and calendar clashes; multi-sport time split. |
 | `local-scouting` | Records the climbs, hills and flats near you, and how long they take you; reshapes sessions to fit them. |
 | `fitness-assessment` | Picks and interprets a test (ramp, 20-min, 2×8, 30-min TT, race result) to set thresholds. |
 | `training-review` | Weekly data review: intervals.icu CSV, `.fit` files or a summary. Block position, load spikes, progressions, what the coach has learned about you. |

@@ -67,6 +67,8 @@ For each session produce:
 1. **Name and purpose** (one line), family and step (e.g. "Sweet spot, step 4: 3×15").
 2. **Indoor version** as canonical workout JSON for `workout-export`
    (warm-up, main set, cool-down; % FTP targets; cadence where it matters).
+   Endurance and recovery rides skip the warm-up and cool-down: they start
+   in Z2, the first block at its low end (`references/session-library.md`).
    Long Z2 indoors is an indoor variant, broken up so hours on the trainer
    stay bearable (10' Z2 / 1' easy, or 20–30' blocks changing cadence or
    power within Z2), per `preferences.indoor_z2_style`; same stimulus as the
