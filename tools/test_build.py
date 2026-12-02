@@ -107,6 +107,47 @@ class BuildTest(unittest.TestCase):
             for pl in plugins:
                 self.assertTrue((root / "plugins" / pl / ".claude-plugin/plugin.json").exists(), pl)
 
+    def add_one_skill_template(self, text):
+        (self.tmp / "claude-ai/claude-coach").mkdir(parents=True, exist_ok=True)
+        (self.tmp / build.ONE_SKILL_TEMPLATE).write_text(text)
+
+    def test_one_skill_holds_every_skill_under_one_skill_md(self):
+        build.sync(self.tmp)
+        self.add_plugin_manifests()
+        self.add_one_skill_template("---\nname: claude-coach\n---\nv{{version}}: `owner`, `user`\n")
+        made = build.zip_one_skill(self.tmp, self.tmp / "dist", ["p1", "p2"])
+        self.assertEqual([p.name for p in made], ["claude-coach.zip"])
+        with zipfile.ZipFile(made[0]) as z:
+            names = set(z.namelist())
+            router = z.read("claude-coach/SKILL.md").decode()
+        self.assertEqual(names, {"claude-coach/SKILL.md",
+                                 "claude-coach/skills/owner/instructions.md", "claude-coach/skills/owner/scripts/tool.py",
+                                 "claude-coach/skills/user/instructions.md", "claude-coach/skills/user/scripts/tool.py"})
+        self.assertIn("vp1 1.2.0, p2 0.3.1", router)
+
+    def test_one_skill_refuses_a_skill_the_router_does_not_name(self):
+        self.add_plugin_manifests()
+        self.add_one_skill_template("---\nname: claude-coach\n---\nonly `owner`\n")
+        with self.assertRaises(SystemExit):
+            build.zip_one_skill(self.tmp, self.tmp / "dist", ["p1", "p2"])
+
+    def test_real_one_skill(self):
+        root = pathlib.Path(build.__file__).resolve().parent
+        made = build.zip_one_skill(root, self.tmp / "dist")
+        with zipfile.ZipFile(made[0]) as z:
+            names = z.namelist()
+            router = z.read("claude-coach/SKILL.md").decode()
+        self.assertEqual([n for n in names if n.endswith("SKILL.md")], ["claude-coach/SKILL.md"])
+        everything = {p.parent.name for p in root.glob("plugins/*/skills/*/SKILL.md")}
+        self.assertEqual({n.split("/")[2] for n in names if n.startswith("claude-coach/skills/")}, everything)
+        self.assertNotIn("{{version}}", router)
+        self.assertIn(SAVE_LINE, router)
+        front = router.split("---")[1]
+        self.assertIn("name: claude-coach", front)
+        description = front.split("description:", 1)[1].strip().splitlines()[0]
+        self.assertLessEqual(len(description), 200)
+        self.assertFalse(any("/tests/" in n or n.endswith(".pyc") for n in names))
+
     def test_project_template(self):
         root = pathlib.Path(build.__file__).resolve().parent
         made = build.write_project(root, self.tmp / "project")

@@ -13,9 +13,60 @@ use, and ranked six improvements. Done so far: fast-start setup, `/coach` +
 fixes, season page, Claude.ai with less copy-paste (see "Done 2026-12-01"
 below).
 
-No open items: all six ranked improvements are done. Ask Patrick what's
-next (candidates: "Still to verify" below, a first GitHub release with the
-Claude.ai files attached).
+All six ranked improvements are done. Next (Patrick, 2026-12-02): **a
+Claude.ai release that works on the Free plan**, so the first setup video
+can use the lowest-barrier path. Spec below; build in this order.
+
+### Claude.ai release + Free plan (spec, 2026-12-02)
+
+What the Free plan allows (Claude help centre, read 2026-12-02):
+- Custom skills: yes, on every plan including Free (Customize > Skills >
+  + > Create skill > Upload a skill, one ZIP each). Needs "Code execution
+  and file creation", which is on by default on Free.
+- Plugins (our bundle zips): paid plans only. Free users can't use them.
+- File creation and downloads (workout files, `athlete.yaml`): all plans,
+  30 MB per file.
+- Projects on Free: not stated by the help centre; third-party reports
+  disagree (a few projects vs none). Treat as unknown until tested.
+- Usage limits on Free are much lower: a weekly review with a CSV and the
+  scripts may hit them. Unknown until tested.
+
+Problem: on Free today the athlete uploads 16+ single-skill zips one at a
+time. That is too much for a "low barrier" video.
+
+Status: steps 1, 2 and 4 done 2026-12-02 (build and docs only, no plugin
+changed, so no version bump). `build.py zip_one_skill` writes
+`dist/claude-ai/claude-coach.zip` (~250 KB, all 18 skills, all sports):
+router template `claude-ai/claude-coach/SKILL.md`, each skill's SKILL.md
+renamed `instructions.md` so the zip holds a single SKILL.md, example
+profile in `examples/`. The build fails if the router doesn't name a skill
+(`tools/test_build.py`). Next: step 3 (Patrick tests on real accounts),
+then step 5 (release).
+
+Plan:
+1. **One-upload Free skill** (`build.py zip` → `dist/claude-ai/
+   claude-coach-free.zip`): a single skill `claude-coach` whose SKILL.md
+   routes to the coach skills, packed as `references/` (+ their scripts)
+   inside the one folder. Leave out workspace-only parts (`coach-workspace`,
+   the intervals.icu API side). Per sport or all sports: decide on the
+   size limit (unknown; current bundle is ~260 KB). Tests: zip layout,
+   no GENERATED drift, every skill the router names is inside.
+2. **No Project required**: the skill itself carries what
+   `project-instructions.md` says (read the attached `athlete.yaml`, the
+   ⬇ Save line, weekly routine), so a Free user without Projects attaches
+   the profile to each chat. A Project stays optional.
+3. **Test on real accounts** (Patrick): bundle upload on his paid account
+   (re-upload replaces? all skills listed?), then the Free zip on a
+   fresh Free account: setup from a CSV, first week, workout file
+   downloads, one mid-week adjust. Note where usage limits hit.
+4. **docs/claude-ai.md**: Free path first (one zip, no Project needed),
+   paid bundle second.
+5. **First GitHub release** with the bundle zips, the Free zip and the
+   Coach Project files attached (needs Patrick's go; `gh` isn't installed
+   here, so via the GitHub web UI or after installing `gh`).
+
+Then the setup video is filmed on the Free path. Other candidates after
+this: "Still to verify" below.
 
 ## Done 2026-12-01
 

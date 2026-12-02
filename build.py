@@ -11,6 +11,8 @@ Commands:
   python3 build.py zip      sync, then write the Claude.ai uploads:
                             dist/claude-ai/<bundle>.zip   one plugin per bundle (Customize > Plugins >
                                                           Upload plugin; paid plans), see BUNDLES
+                            dist/claude-ai/claude-coach.zip  the whole coach as ONE skill (Customize >
+                                                          Skills > Upload a skill; any plan, Free included)
                             dist/claude-ai/coach-project/ Project instructions + example profile
                             dist/skills/<skill>.zip       one skill each (Settings > Skills; any plan)
 
@@ -43,6 +45,11 @@ BUNDLES = {
                          ["coach-core", "coach-cycling", "coach-running"]),
 }
 PROJECT_TEMPLATE = "claude-ai/project-instructions.md"
+# The one-upload skill: a router SKILL.md (template below) with every coach skill inside it as
+# skills/<name>/instructions.md (renamed so the upload holds a single SKILL.md) plus its files.
+ONE_SKILL = "claude-coach"
+ONE_SKILL_TEMPLATE = "claude-ai/claude-coach/SKILL.md"
+ONE_SKILL_PLUGINS = ["coach-core", "coach-cycling", "coach-running"]
 EXAMPLE_PROFILE = "profiles/examples/athlete.example.yaml"
 
 
@@ -182,6 +189,35 @@ def zip_bundles(root: pathlib.Path, out: pathlib.Path, bundles: dict = BUNDLES) 
     return made
 
 
+def zip_one_skill(root: pathlib.Path, out: pathlib.Path, plugins: list[str] = ONE_SKILL_PLUGINS) -> list[pathlib.Path]:
+    """The whole coach as one Claude.ai skill (Free plan: plugins are paid-only, skills are one per zip).
+    Every skill the router template names in backticks must be inside, and every skill inside must be
+    named by the router, so a new skill can't be left out silently."""
+    out.mkdir(parents=True, exist_ok=True)
+    template = (root / ONE_SKILL_TEMPLATE).read_text(encoding="utf-8")
+    skills = {}
+    for p in plugins:
+        for skill in sorted((root / "plugins" / p / "skills").glob("*/SKILL.md")):
+            if skill.parent.name in skills:
+                raise SystemExit(f"{ONE_SKILL}: skill {skill.parent.name} is in two plugins")
+            skills[skill.parent.name] = skill.parent
+    missing = sorted(n for n in skills if f"`{n}`" not in template)
+    if missing:
+        raise SystemExit(f"{ONE_SKILL_TEMPLATE} doesn't name: {', '.join(missing)}")
+    version = ", ".join(f"{p} {plugin_manifest(root, p)['version']}" for p in plugins)
+    target = out / f"{ONE_SKILL}.zip"
+    base = pathlib.Path(ONE_SKILL)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(str(base / "SKILL.md"), template.replace("{{version}}", version))
+        if (root / EXAMPLE_PROFILE).exists():
+            z.write(root / EXAMPLE_PROFILE, base / "examples" / "athlete.example.yaml")
+        for name, skill in sorted(skills.items()):
+            for f, rel in skill_files(skill):
+                dest = pathlib.PurePath("instructions.md") if rel == pathlib.Path("SKILL.md") else rel
+                z.write(f, base / "skills" / name / dest)
+    return [target]
+
+
 def write_project(root: pathlib.Path, out: pathlib.Path) -> list[pathlib.Path]:
     """The "Coach" Claude.ai Project template: instructions to paste, and the example profile."""
     out.mkdir(parents=True, exist_ok=True)
@@ -215,7 +251,8 @@ def main():
         for c in sync(root):
             print(f"updated {c}")
         claude_ai = root / a.out_claude_ai
-        made = zip_bundles(root, claude_ai) + write_project(root, claude_ai / "coach-project")
+        made = zip_bundles(root, claude_ai) + zip_one_skill(root, claude_ai)
+        made += write_project(root, claude_ai / "coach-project")
         made += zip_skills(root, root / a.out)
         for z in made:
             print(f"wrote {z.relative_to(root)}")
